@@ -4,13 +4,19 @@ My agent skills, the global docs I give every coding agent, and a record of whic
 
 ## Install
 
+The skills only, into Claude Code, Codex, Cursor, OpenCode and other agents, using the [`skills` CLI](https://skills.sh):
+
+```bash
+npx skills add sushantpadha/skills
+```
+
+Skills and global agent docs together, linked from a clone:
+
 ```bash
 git clone https://github.com/sushantpadha/skills ~/skills && ~/skills/install.sh
 ```
 
-That links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, and links `agent-docs/` into `~/.claude/`. Existing real files are renamed to `<name>.bak`. Re-run `install.sh` after you move the folder or add a skill.
-
-Other agents can read `~/.agents/skills/` directly. To install only the skills, without the docs, run `npx skills add sushantpadha/skills`.
+`install.sh` links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, and links `agent-docs/` into `~/.claude/`. Existing real files are renamed to `<name>.bak`. Re-run it after you move the folder or add a skill.
 
 ## Skill sets in use
 
@@ -125,4 +131,3 @@ Source: [poteto/pstack](https://github.com/poteto/pstack), copied into `~/.agent
 
 - `tdd` exists in both Matt's skills and pstack. I have not recorded which one wins when both are installed.
 - The built-ins list is what I use most. It is not every built-in skill.
-- `npx skills add` is untested against this repo.
