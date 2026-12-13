@@ -1,5 +1,7 @@
 # skills
 
+[![skills.sh](https://skills.sh/b/sushantpadha/skills)](https://skills.sh/sushantpadha/skills)
+
 My agent skills, the global docs I give every coding agent, and a record of which outside skill sets I use. Everything is plain [Agent Skills](https://agentskills.io): a folder per skill with a `SKILL.md`.
 
 ## Install
