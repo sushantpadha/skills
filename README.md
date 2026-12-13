@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/sushantpadha/skills)](https://skills.sh/sushantpadha/skills)
 
-My agent skills, the global docs I give every coding agent, and a record of which outside skill sets I use. Everything is plain [Agent Skills](https://agentskills.io): a folder per skill with a `SKILL.md`.
+My agent skills, the global docs and hooks I give every coding agent, and a record of which outside skill sets I use. Everything is plain [Agent Skills](https://agentskills.io): a folder per skill with a `SKILL.md`.
 
 ## Install
 
@@ -12,13 +12,54 @@ The skills only, into Claude Code, Codex, Cursor, OpenCode and other agents, usi
 npx skills add sushantpadha/skills
 ```
 
-Skills and global agent docs together, linked from a clone:
+Skills, global agent docs and hooks together, linked from a clone:
 
 ```bash
 git clone https://github.com/sushantpadha/skills ~/skills && ~/skills/install.sh
 ```
 
-`install.sh` links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, and links `agent-docs/` into `~/.claude/`. Existing real files are renamed to `<name>.bak`. Re-run it after you move the folder or add a skill.
+`install.sh` links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/`, and links each file in `hooks/` into `~/.claude/hooks/`. Existing real files are renamed to `<name>.bak`. It also links `scripts/check.sh` as the git pre-commit hook. Re-run it after you move the folder or add a skill.
+
+## Setup
+
+### Agent docs
+
+In [`agent-docs/`](agent-docs). They are the same for every agent.
+
+| File | What it is |
+| --- | --- |
+| [`CLAUDE.md`](agent-docs/CLAUDE.md) | Global instructions: short prose, minimal diffs, cheap checks, and Haiku or Sonnet for most subagents. Requires `writing-for-agents` and `unslop` for agent docs. |
+| [`statusline.sh`](agent-docs/statusline.sh) | Status line with model name, effort level and context window use. |
+
+### Hooks
+
+In [`hooks/`](hooks). `install.sh` links each file on its own, so the state and logs the hooks write stay in `~/.claude/hooks/` and out of this repo. I add the `settings.json` entries that call them by hand.
+
+| File | What it is |
+| --- | --- |
+| [`session-nudge.sh`](hooks/session-nudge.sh) | `UserPromptSubmit` hook that adds one-line nudges to Claude's context: a weekly retro, saving a rule after 3 corrections, and `/handoff` at 30 prompts. |
+| `claude-notifier-on-*.js`, `_lib/`, `claude-notifier-config.json` | Desktop popup and sound when Claude finishes, asks a question or needs permission. |
+| `cc_ring/` | Plays a sound on `Stop`. |
+
+Matt's `/retro` and `/handoff` run only when I type them, so the nudges tell Claude to suggest them, not run them.
+
+### Other setup
+
+- [RTK](https://github.com/rtk-ai/rtk) 0.49 is installed hook-only, with `rtk init -g --hook-only`. Its `PreToolUse` hook, `rtk hook claude`, rewrites Bash commands to versions with shorter output. We skip `RTK.md`, because it adds about 400 tokens to every session. One line in the global `CLAUDE.md` tells Claude to type the `rtk` prefix itself, because in auto mode a command the hook rewrites goes back for a second review.
+
+### Repo check
+
+[`scripts/check.sh`](scripts/check.sh) runs as this repo's git pre-commit hook. `install.sh` links it into `.git/hooks/pre-commit`. It fails the commit when:
+
+- `README.md` has non-ASCII characters.
+- A tracked file matches a common secret pattern, such as an Anthropic, GitHub, AWS or Slack token, or a private key.
+- A skill's `name` doesn't match its folder or lacks the `big-` prefix.
+- A skill doesn't set `disable-model-invocation` to `true` or `false`.
+- A skill has no row in `README.md`.
+- An agent doc or skill names a skill, as in "the `x` skill", that isn't installed. This part runs only on a machine with skills installed.
+
+Run it by hand with `scripts/check.sh`.
+- claude.ai connectors are off in Claude Code, with `ENABLE_CLAUDEAI_MCP_SERVERS=false` in `settings.json`. They added about 5k tokens to every session and most went unused. I add MCP servers back per project with `claude mcp add`.
 
 ## Skill sets in use
 
@@ -26,11 +67,80 @@ Last updated: 2026-12-13.
 
 | Set | Skills | Why |
 | --- | --- | --- |
-| [Mine](#mine) | 6 | Reports, human docs and project maintenance. |
-| [Matt Pocock's](#matt-pococks-skills) | 11 | Workflows for long, multi-session tasks. |
+| [Mine](#mine) | 7 | Reports, human docs, project maintenance and a meta retro. |
+| [Matt Pocock's](#matt-pococks-skills) | 16 | Plan, spec, ticket, build and review loop for multi-session work. |
 | [pstack](#pstack) | 18 | Helpers for design, review and writing. |
-| [Claude Code built-ins](#claude-code-built-ins) | 7 | Review, scheduling and config. |
-| [Other plugins](#other-plugins) | 2 | Minimal code and UI design. |
+| [Claude built-ins](#claude-built-ins) | 8 | Review, scheduling, config and skill creation. |
+| [Other plugins](#other-plugins) | 2 | Minimal code and UI design. Both disabled. |
+
+## Workflows
+
+Each workflow below lists the few skills I reach for. The per-set sections after it describe every skill in one line.
+
+### Matt's iteration loop
+
+For a feature or a multi-file change, I run Matt's loop. Each step writes a doc or a ticket that the next step reads, so no step depends on chat history. Run `/setup-matt-pocock-skills` once per repo to set the issue tracker and doc layout.
+
+1. `/grilling` questions the plan until the gaps show. `/domain-modeling` records terms and decisions in `GLOSSARY.md` and ADRs along the way.
+2. `/to-spec` turns the conversation into a spec on the issue tracker.
+3. `/to-tickets` splits the spec into tickets with blocking edges.
+4. `/implement` builds from the spec or tickets. Claude can't start it, so I type it.
+5. `/code-review` (Matt's) checks the change against repo standards and the spec.
+6. `/retro` reviews the session and proposes fixes to the setup.
+
+`tdd`, `diagnosing-bugs` and `prototype` slot in during step 4.
+
+### Reports
+
+Run `/big-report-setup` once per project, write with `/big-report-writing`, and audit with `/big-report-auditing`. Apply the audit with the writing skill's apply mode, and audit again until tiers 1 and 2 come back empty. Run `/big-report-retro` at the end of the session. The report skills are modeled on Matt's loop.
+
+### Writing
+
+- Human docs, such as READMEs, guides and comments, use `big-human-docs`. Claude starts it by itself.
+- Agent docs, such as skills, `CLAUDE.md` and `AGENTS.md`, use Matt's `writing-for-agents` for structure and pstack's `unslop` for sentences. The global `CLAUDE.md` requires both.
+
+### Review and debugging
+
+- `/code-review` (built-in) finds bugs in a diff or PR. `/security-review` covers security.
+- `diagnosing-bugs` (Matt) runs a diagnosis loop for hard bugs and regressions.
+- `interrogate` and `blast-radius` (pstack) run an adversarial review and find what a change could break elsewhere.
+
+### Compaction and handoff
+
+Matt's loop makes this easy. Specs, tickets, ADRs and `GLOSSARY.md` hold the state, so a fresh session reads them and carries on. Prefer that loop for anything that will outlast one session.
+
+When the work isn't tracked in docs:
+
+- `/handoff` (Matt) writes a handoff doc to `/tmp` that names the skills the next session should load. Start a fresh session from it.
+- `/compact` (built-in) summarizes the conversation in place. It is cheaper than a handoff but loses detail.
+- `show-me-your-work` (pstack) keeps a TSV decision log during unattended work, which a later session can read.
+
+The [`session-nudge.sh`](#hooks) hook suggests `/handoff` at 30 prompts in one session. A `SessionStart` hook with the `compact` matcher suggests it right after a compaction.
+
+### Meta workflow
+
+Reviewing sessions:
+
+- `/retro` (Matt) reviews one session and proposes setup fixes: checks, navigation, steering docs and tool cost.
+- `/big-report-retro` does the same for report sessions, against `docs/agents/big-report.md`.
+- `/big-meta-retro` reviews every session since its last run against my global setup, and proposes what to remove, change or add. It asks me to run `/insights` and `/skill-doctor` first, and applies only the items I pick.
+- `npx ccusage@latest daily` or `weekly` shows token use by day or session.
+
+`session-nudge.sh` suggests `/big-meta-retro` on the first prompt of a session, at most once every 7 days. After 3 corrections in one session, it asks Claude to restate the rule and offer to save it.
+
+Creating and editing skills:
+
+- `skill-creator` (anthropic-skills) writes a new skill, including one from the current conversation. Run it in the session whose workflow you want to keep.
+- `/retro` edits existing skills and docs when a session shows a gap.
+
+Neither skill knows this repo's conventions, so apply them by hand:
+
+- Put the skill in `skills/<name>/SKILL.md` and start the name with `big-`.
+- Set `disable-model-invocation: true` unless Claude should start the skill by itself.
+- Add a row to the [Mine](#mine) table, and to the install-together table if it calls another skill.
+- Re-run `install.sh` to link it.
+
+The [pre-commit check](#repo-check) fails the commit if any of the first three is missing.
 
 ## Mine
 
@@ -44,8 +154,7 @@ In [`skills/`](skills). Every skill I write starts with `big-`, and runs only wh
 | [`big-report-writing`](skills/big-report-writing/SKILL.md) | Writes a report in six modes: template, cleanup, evaluation section, feedback, finalize and apply a spec. |
 | [`big-report-auditing`](skills/big-report-auditing/SKILL.md) | Reads a report as a co-researcher, raises concerns as questions, checks citations and writes `<report>.audit.md`. |
 | [`big-report-retro`](skills/big-report-retro/SKILL.md) | Compares a finished session with `docs/agents/big-report.md` and proposes updates. |
-
-For a report, run `/big-report-setup` once per project, write with `/big-report-writing`, and audit with `/big-report-auditing`. Apply the audit with the writing skill's apply mode and audit again until tiers 1 and 2 come back empty. Run `/big-report-retro` at the end of the session. The report skills are modeled on Matt Pocock's.
+| [`big-meta-retro`](skills/big-meta-retro/SKILL.md) | Reads all conversations since the last run and proposes changes to my global config, skills, plugins, MCP servers and hooks. |
 
 Some of my skills call others. Install these together:
 
@@ -56,31 +165,27 @@ Some of my skills call others. Install these together:
 | `big-report-writing` | `big-report-setup`, `big-report-retro`, `unslop` |
 | `big-report-auditing` | `big-report-setup`, `big-report-writing`, `unslop` |
 | `big-report-retro` | `big-report-setup` |
-
-### Agent docs
-
-In [`agent-docs/`](agent-docs). They are the same for every agent.
-
-| File | What it is |
-| --- | --- |
-| [`CLAUDE.md`](agent-docs/CLAUDE.md) | Global instructions. Imports `RTK.md` and requires `writing-for-agents` and `unslop` for agent docs. |
-| [`RTK.md`](agent-docs/RTK.md) | Notes for [RTK](https://github.com/rtk-ai/rtk), a CLI proxy that trims command output to save tokens. |
-| [`statusline.sh`](agent-docs/statusline.sh) | Status line with model name, effort level and context window use. |
+| `big-meta-retro` | `big-human-docs`, `unslop` |
 
 ## Matt Pocock's skills
 
-Source: [mattpocock/skills](https://github.com/mattpocock/skills). Installed with `claude plugin install mattpocock-skills@claude-plugins-official`.
+Source: [mattpocock/skills](https://github.com/mattpocock/skills). Installed with `claude plugin install mattpocock-skills@claude-plugins-official`. Skills shown with a `/` run only when I type them.
 
 | Skill | What it does |
 | --- | --- |
 | `grilling` | Questions me on a plan until the gaps show. |
 | `domain-modeling` | Builds `GLOSSARY.md` and ADRs. |
+| `/to-spec` | Turns the conversation into a spec on the issue tracker. |
+| `/to-tickets` | Splits a spec or plan into tickets with blocking edges. |
+| `/implement` | Builds from a spec or a set of tickets. |
+| `code-review` | Reviews changes against repo standards and the originating spec. |
+| `/retro` | Reviews a session and proposes fixes to the agent's setup. |
+| `/handoff` | Writes a handoff doc to `/tmp` so a fresh session can pick up the work. |
 | `codebase-design` | Gives shared vocabulary for deep modules and seams. |
 | `research` | Gathers findings from primary sources into a Markdown file. |
 | `prototype` | Builds a throwaway prototype to answer a design question. |
 | `diagnosing-bugs` | Runs a diagnosis loop for hard bugs and regressions. |
 | `tdd` | Develops test-first. |
-| `code-review` | Reviews changes against repo standards and the originating spec. |
 | `pr` | Writes a PR body. |
 | `wizard` | Generates a bash script that walks me through manual steps. |
 | `writing-for-agents` | Sets structure rules for skills, `CLAUDE.md` and `AGENTS.md`. |
@@ -110,7 +215,9 @@ Source: [poteto/pstack](https://github.com/poteto/pstack), copied into `~/.agent
 | `technical-writing` | Sets a layered standard for docs, RFCs and commit messages. |
 | `unslop` | Strips AI writing patterns. |
 
-## Claude Code built-ins
+## Claude built-ins
+
+These ship with Claude Code, except `skill-creator`, which comes from the anthropic-skills plugin.
 
 | Skill | What it does |
 | --- | --- |
@@ -121,8 +228,11 @@ Source: [poteto/pstack](https://github.com/poteto/pstack), copied into `~/.agent
 | `/loop`, `/schedule` | Run a prompt on an interval or a cron schedule. |
 | `/update-config` | Edits `settings.json` and hooks. |
 | `/fewer-permission-prompts` | Builds a command allowlist from past sessions. |
+| `skill-creator` | Writes a new skill or improves one, and can run evals on it. |
 
 ## Other plugins
+
+Both are installed but disabled in `settings.json`. Ponytail's `SessionStart` hook added about 2.7k tokens to every session, and I used it in 2 of 157 sessions. I never used `frontend-design`.
 
 | Plugin | What it does |
 | --- | --- |
@@ -133,3 +243,4 @@ Source: [poteto/pstack](https://github.com/poteto/pstack), copied into `~/.agent
 
 - `tdd` exists in both Matt's skills and pstack. I have not recorded which one wins when both are installed.
 - The built-ins list is what I use most. It is not every built-in skill.
+- `/setup-matt-pocock-skills`, `/to-spec`, `/to-tickets` and `/implement` are in the plugin I have installed, but I have only run the loop in one project so far.

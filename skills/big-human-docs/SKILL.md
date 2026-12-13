@@ -1,6 +1,7 @@
 ---
 name: big-human-docs
 description: Write or edit human-facing docs in plain, direct prose. Covers READMEs, guides, how-tos, explanations, changelogs, docstrings and code comments. Use when creating or editing any of these.
+disable-model-invocation: false
 ---
 
 # Big human docs

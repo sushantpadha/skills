@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Link every skill into ~/.agents/skills and ~/.claude/skills, and agent-docs into ~/.claude.
+# Link every skill into ~/.agents/skills and ~/.claude/skills, agent-docs into ~/.claude, and hooks into ~/.claude/hooks.
 # Safe to re-run. Re-run it after moving this folder to re-point the links.
 set -euo pipefail
 repo=$(cd "$(dirname "$0")" && pwd)
@@ -20,3 +20,13 @@ for f in "$repo"/agent-docs/*; do
   link "$f" ~/.claude/"$(basename "$f")"
   echo "doc    $(basename "$f")"
 done
+# Link hook files one by one, so runtime state and logs stay in ~/.claude/hooks.
+# _lib holds only code, so it is linked whole.
+cd "$repo/hooks"
+for f in $(find . -path ./_lib -prune -o -type f -print) ./_lib; do
+  f=${f#./}
+  mkdir -p ~/.claude/hooks/"$(dirname "$f")"
+  link "$repo/hooks/$f" ~/.claude/hooks/"$f"
+  echo "hook   $f"
+done
+[ -d "$repo/.git" ] && ln -sfn ../../scripts/check.sh "$repo/.git/hooks/pre-commit" && echo "git    pre-commit"

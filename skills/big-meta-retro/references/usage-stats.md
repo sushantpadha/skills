@@ -1,0 +1,13 @@
+# Usage stats
+
+Follow this file only when I asked for the usage chart in step 2.
+
+1. **Chart.** Run `python3 <this skill's dir>/scripts/usage_stats.py <window start as YYYY-MM-DD> ~/.claude/meta-retros/<YYYY-MM-DD>/`. It writes `usage.csv` and `usage.png`, and prints totals per model and the top tools. It counts each API message's tokens once. Input tokens include cache writes. Cache reads have their own column.
+
+2. **Report section.** Add a Usage section to the report with these items:
+   - `usage.png`, embedded
+   - totals per model, the busiest day and the top tools
+   - each model's share of output tokens, compared with the Delegation rules in `~/.claude/CLAUDE.md`
+   - session count, average session length, tool error rate, the top friction categories and the outcome counts, from the `/insights` files
+
+   Take every number from `usage.csv`, `session-meta` or `facets`.
