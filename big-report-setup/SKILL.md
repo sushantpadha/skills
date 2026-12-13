@@ -1,0 +1,90 @@
+---
+name: big-report-setup
+description: Set up a project for the big-report skills by recording its core idea, audience, data, format and template. Run once per project, before the other big-report skills.
+disable-model-invocation: true
+---
+
+# Big report setup
+
+Write `docs/agents/big-report.md`. The other big-report skills stop when it is missing.
+
+## Steps
+
+1. If `docs/agents/big-report.md` exists, show it, ask what to change, apply the changes, and stop.
+2. Ask these questions together, in one message:
+   - What is the core idea or claim of the report, in one sentence?
+   - Who is it for, and where is it going (a course, a paper, a team)?
+   - Which data does the report use, and which data must it never use? Any form works, such as "everything except a few scratch folders" or "these data folders". Suggest the include and exclude format from the template.
+   - What is out of scope or known to be weak?
+   - Which folder should hold the report? The default is `report/`. Every file the big-report skills create goes in this folder.
+   - Is it markdown or LaTeX? For LaTeX, which older project's report should the template come from?
+3. For LaTeX, find the files the old report builds with: the preamble `.tex` files pulled in by `\input` or `\include`, plus any `.sty`, `.cls` and `.bst` files. Copy them into the report folder and list what you copied.
+4. Record these four things. Read them from the old report where it has them, and ask the author for the rest:
+   - The outline, meaning the section list or the per-task layout.
+   - The TODO marker. Use the project's own macro if it has one, such as `\brt{...}`. Otherwise use the default from general rule 11, and add `xcolor` for LaTeX.
+   - The build command.
+   - The scripts that generate tables and figures, and the files each one writes.
+5. Turn the data answer into include and exclude lists, with a path or glob and a one-line role for each entry. Confirm the lists with the author.
+6. Terms, metric names and project rules are optional at this point. Tell the author about the three choices:
+   - Type them now.
+   - Skip them, and `/big-report-retro` adds them later.
+   - Point at files, such as notes, draft sections or an older report-rules file.
+
+   For files, spawn a subagent to read them. It returns candidate terms, metric names and rules, each with its source file. A candidate term is one that is non-standard in general but standard in this project, so the report must define it. The author confirms each candidate before it goes in the doc.
+7. Write the doc from the template below. Fields the author left open get the TODO marker.
+8. Create these files in the report folder:
+   - `report.sh`, an executable script that runs the generator scripts and then the build command. Finalize mode runs it.
+   - `PLAN.md`, a summary of the report written for the author. Give each section a short entry with the point it makes, the key results or figures it uses, and a status of `todo`, `draft` or `done`. Fill it from the outline and the core idea.
+   - `.gitignore` with the line `.scratch/`.
+9. Add this line to the project `CLAUDE.md`, creating the file if needed: "- Report writing: project details for the big-report skills live in `docs/agents/big-report.md`."
+
+Done when the doc exists with every field filled or marked TODO, `report.sh` runs, `PLAN.md` lists every section, and `CLAUDE.md` holds the pointer.
+
+## Template
+
+```markdown
+# Big report
+
+## Core idea
+
+<one sentence>
+
+## Audience and venue
+
+## Report
+
+- Folder: <report/>
+- Main file: <path>
+- Format: <markdown | LaTeX>
+- Template files: <paths>, copied from <old project path>
+- Outline: <sections, or the per-task layout>
+- TODO marker: <macro or default>
+- Build: `<report folder>/report.sh`, which runs <build command>
+- Generators: <script> -> <files it writes>. Edit the script, never its output.
+
+## Data
+
+Include:
+
+- `data/*.csv`: per-run measurements, the source of every number
+- `report/figures/`: plots made by `plots.py`
+
+Exclude:
+
+- `experiments/`: scratch work, never cited
+- `notes/artifacts/`: never mentioned in the report
+
+## Out of scope and known weak spots
+
+## Terms
+
+- <term>: <definition>. Defined in <section>.
+
+## Metric names
+
+- <name as the figures use it>: <meaning>
+
+## Project rules
+```
+
+The data entries above are examples. Replace them with the project's own. Terms, metric names and project rules hold whatever the author gave in step 6, and `/big-report-retro` adds more later.
