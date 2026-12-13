@@ -1,5 +1,7 @@
 When writing an agent doc (a skill, CLAUDE.md or AGENTS.md), follow the `writing-for-agents` skill for structure and apply `~/.agents/skills/unslop/SKILL.md` to the sentences.
 
+A project CLAUDE.md holds only project commands and pointers to docs. Global rules stay in `~/.claude/CLAUDE.md`.
+
 ## Prose
 
 - Write short. Make a first draft of prose, a report section or a comment half the length you would pick. I ask for "shorter" far more often than "longer".
