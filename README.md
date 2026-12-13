@@ -46,6 +46,7 @@ Matt's `/retro` and `/handoff` run only when I type them, so the nudges tell Cla
 ### Other setup
 
 - [RTK](https://github.com/rtk-ai/rtk) 0.49 is installed hook-only, with `rtk init -g --hook-only`. Its `PreToolUse` hook, `rtk hook claude`, rewrites Bash commands to versions with shorter output. We skip `RTK.md`, because it adds about 400 tokens to every session. One line in the global `CLAUDE.md` tells Claude to type the `rtk` prefix itself, because in auto mode a command the hook rewrites goes back for a second review.
+- claude.ai connectors are off in Claude Code, with `ENABLE_CLAUDEAI_MCP_SERVERS=false` in `settings.json`. They added about 5k tokens to every session and most went unused. I add MCP servers back per project with `claude mcp add`.
 
 ### Repo check
 
@@ -59,7 +60,6 @@ Matt's `/retro` and `/handoff` run only when I type them, so the nudges tell Cla
 - An agent doc or skill names a skill, as in "the `x` skill", that isn't installed. This part runs only on a machine with skills installed.
 
 Run it by hand with `scripts/check.sh`.
-- claude.ai connectors are off in Claude Code, with `ENABLE_CLAUDEAI_MCP_SERVERS=false` in `settings.json`. They added about 5k tokens to every session and most went unused. I add MCP servers back per project with `claude mcp add`.
 
 ## Skill sets in use
 
@@ -127,6 +127,10 @@ Reviewing sessions:
 - `npx ccusage@latest daily` or `weekly` shows token use by day or session.
 
 `session-nudge.sh` suggests `/big-meta-retro` on the first prompt of a session, at most once every 7 days. After 3 corrections in one session, it asks Claude to restate the rule and offer to save it.
+
+Maintaining a project:
+
+- `/big-maintenance-skill` scans the current project for bloated docs, outdated skills and stale files, branches and worktrees. It files one maintenance issue with the evidence and the human's gates quoted. A later agent runs the issue.
 
 Creating and editing skills:
 
