@@ -12,13 +12,23 @@ The skills only, into Claude Code, Codex, Cursor, OpenCode and other agents, usi
 npx skills add sushantpadha/skills
 ```
 
-Skills, global agent docs and hooks together, linked from a clone:
+Everything, linked from a clone: my skills, global agent docs and hooks, Matt Pocock's skills and pstack:
 
 ```bash
 git clone https://github.com/sushantpadha/skills ~/skills && ~/skills/install.sh
 ```
 
-`install.sh` links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/`, and links each file in `hooks/` into `~/.claude/hooks/`. Existing real files are renamed to `<name>.bak`. It also links `scripts/check.sh` as the git pre-commit hook. Re-run it after you move the folder or add a skill.
+Name parts to install only those. `install.sh mine` installs this repo and nothing else.
+
+| Part | What `install.sh` does |
+| --- | --- |
+| `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/`, and links each file in `hooks/` into `~/.claude/hooks/`. Also links `scripts/check.sh` as the git pre-commit hook. |
+| `matt` | Runs `npx skills add mattpocock/skills -g -a claude-code` for the skills in the [Matt Pocock's skills](#matt-pococks-skills) table, which copies them into `~/.claude/skills/`. Warns if the `mattpocock-skills` plugin is also installed, since Claude would then see each skill twice. |
+| `pstack` | Runs `npx skills add cursor/plugins -g -a codex` for the skills in the [pstack](#pstack) table, which copies them into `~/.agents/skills/`. pstack lives in the `pstack/` folder of [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). |
+
+Both outside sets install only the skills listed in their table below, not the whole set. Add a row and re-run the script to install another skill. Update them with `npx skills update -g`. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
+
+A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice. Re-run the script after you move the folder or add a skill.
 
 ## Setup
 
@@ -63,12 +73,12 @@ Run it by hand with `scripts/check.sh`.
 
 ## Skill sets in use
 
-Last updated: 2026-12-13.
+Last updated: 2026-12-14.
 
 | Set | Skills | Why |
 | --- | --- | --- |
 | [Mine](#mine) | 7 | Reports, human docs, project maintenance and a meta retro. |
-| [Matt Pocock's](#matt-pococks-skills) | 16 | Plan, spec, ticket, build and review loop for multi-session work. |
+| [Matt Pocock's](#matt-pococks-skills) | 17 | Plan, spec, ticket, build and review loop for multi-session work. |
 | [pstack](#pstack) | 18 | Helpers for design, review and writing. |
 | [Claude built-ins](#claude-built-ins) | 8 | Review, scheduling, config and skill creation. |
 | [Other plugins](#other-plugins) | 2 | Minimal code and UI design. Both disabled. |
@@ -142,7 +152,7 @@ Neither skill knows this repo's conventions, so apply them by hand:
 - Put the skill in `skills/<name>/SKILL.md` and start the name with `big-`.
 - Set `disable-model-invocation: true` unless Claude should start the skill by itself.
 - Add a row to the [Mine](#mine) table, and to the install-together table if it calls another skill.
-- Re-run `install.sh` to link it.
+- Re-run `install.sh mine` to link it.
 
 The [pre-commit check](#repo-check) fails the commit if any of the first three is missing.
 
@@ -173,7 +183,7 @@ Some of my skills call others. Install these together:
 
 ## Matt Pocock's skills
 
-Source: [mattpocock/skills](https://github.com/mattpocock/skills). Installed with `claude plugin install mattpocock-skills@claude-plugins-official`. Skills shown with a `/` run only when I type them.
+Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh matt` installs the skills in this table with the `skills` CLI. Skills shown with a `/` run only when I type them.
 
 | Skill | What it does |
 | --- | --- |
@@ -193,10 +203,11 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills). Installed wit
 | `pr` | Writes a PR body. |
 | `wizard` | Generates a bash script that walks me through manual steps. |
 | `writing-for-agents` | Sets structure rules for skills, `CLAUDE.md` and `AGENTS.md`. |
+| `/setup-matt-pocock-skills` | Sets a repo's issue tracker, triage labels and doc layout. Run once per repo. |
 
 ## pstack
 
-Source: [poteto/pstack](https://github.com/poteto/pstack), copied into `~/.agents/skills/`.
+Source: [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack), by poteto. `install.sh pstack` installs the skills in this table with the `skills` CLI.
 
 | Skill | What it does |
 | --- | --- |
@@ -245,6 +256,6 @@ Both are installed but disabled in `settings.json`. Ponytail's `SessionStart` ho
 
 ## Caveats
 
-- `tdd` exists in both Matt's skills and pstack. I have not recorded which one wins when both are installed.
+- `tdd` exists in both Matt's skills and pstack. `install.sh` puts Matt's in `~/.claude/skills/`, where Claude Code loads it, and pstack's in `~/.agents/skills/`.
 - The built-ins list is what I use most. It is not every built-in skill.
-- `/setup-matt-pocock-skills`, `/to-spec`, `/to-tickets` and `/implement` are in the plugin I have installed, but I have only run the loop in one project so far.
+- I have only run `/setup-matt-pocock-skills`, `/to-spec`, `/to-tickets` and `/implement` in one project so far.
