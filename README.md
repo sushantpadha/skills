@@ -23,12 +23,12 @@ Name parts to install only those. `install.sh mine` installs this repo and nothi
 | Part | What `install.sh` does |
 | --- | --- |
 | `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/`, and links each file in `hooks/` into `~/.claude/hooks/`. Also links `scripts/check.sh` as the git pre-commit hook. |
-| `matt` | Keeps a shallow clone of [mattpocock/skills](https://github.com/mattpocock/skills) in `~/.cache/skill-sets/`, updates it, and links the skills in the [Matt Pocock's skills](#matt-pococks-skills) table into `~/.claude/skills/`. Warns if the `mattpocock-skills` plugin is also installed, since Claude would then see each skill twice. |
+| `matt` | Runs `npx skills add mattpocock/skills -g -a claude-code` for the skills in the [Matt Pocock's skills](#matt-pococks-skills) table, which copies them into `~/.claude/skills/`. Update them with `npx skills update -g`. Warns if the `mattpocock-skills` plugin is also installed, since Claude would then see each skill twice. |
 | `pstack` | Keeps a shallow clone of `pstack/` from [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack) in `~/.cache/skill-sets/`, updates it, and links the skills in the [pstack](#pstack) table into `~/.agents/skills/`. |
 
-Both outside sets install only the skills listed in their table below, not the whole set. Add a row to install another skill. `npx skills add` doesn't run `install.sh`, so it installs my skills only.
+Both outside sets install only the skills listed in their table below, not the whole set. Add a row to install another skill. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
 
-A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice. Re-run the script after you move the folder, add a skill or want the latest outside skills.
+A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice. Re-run the script after you move the folder, add a skill or want the latest pstack.
 
 ## Setup
 
@@ -183,7 +183,7 @@ Some of my skills call others. Install these together:
 
 ## Matt Pocock's skills
 
-Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh matt` links the skills in this table into `~/.claude/skills/`. Skills shown with a `/` run only when I type them.
+Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh matt` installs the skills in this table with the `skills` CLI. Skills shown with a `/` run only when I type them.
 
 | Skill | What it does |
 | --- | --- |

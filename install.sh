@@ -49,16 +49,14 @@ install_mine() {
   fi
 }
 
-# Clone or update a shallow copy of a GitHub repo in the cache. Extra args set a sparse checkout.
-fetch() { # fetch OWNER/REPO DIR [SPARSE_PATH]
+# Clone or update a shallow copy of one folder of a GitHub repo in the cache.
+fetch() { # fetch OWNER/REPO DIR PATH
   if [ -d "$2/.git" ]; then
     git -C "$2" fetch -q --depth 1 origin
     git -C "$2" reset -q --hard FETCH_HEAD
-  elif [ -n "${3:-}" ]; then
+  else
     git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/$1" "$2"
     git -C "$2" sparse-checkout set "$3"
-  else
-    git clone -q --depth 1 "https://github.com/$1" "$2"
   fi
 }
 
@@ -89,11 +87,18 @@ link_listed() { # link_listed LABEL HEADING SRC_ROOT DEST
   done
 }
 
-# Matt Pocock's skills: the ones in the README table, linked into ~/.claude/skills.
+# Matt Pocock's skills: the ones in the README table, through the skills CLI into
+# ~/.claude/skills. `npx skills update -g` updates them later.
 install_matt() {
-  mkdir -p "$cache"
-  fetch mattpocock/skills "$cache/mattpocock-skills"
-  link_listed matt "## Matt Pocock's skills" "$cache/mattpocock-skills/skills" ~/.claude/skills
+  local names
+  names=$(listed "## Matt Pocock's skills")
+  [ -n "$names" ] || { echo "matt: no skills found in README.md's table" >&2; return 1; }
+  if ! command -v npx >/dev/null; then
+    echo "matt   skipped: npx is not on PATH" >&2
+    return
+  fi
+  # shellcheck disable=SC2086 # one -s argument per skill name
+  npx -y skills@latest add mattpocock/skills -g -y -a claude-code -s $names
   if command -v claude >/dev/null && claude plugin list --json 2>/dev/null | grep -q '"mattpocock-skills@'; then
     echo "matt   the mattpocock-skills plugin is also installed, so Claude sees these skills twice." >&2
     echo "       Remove it with: claude plugin uninstall mattpocock-skills@claude-plugins-official" >&2
