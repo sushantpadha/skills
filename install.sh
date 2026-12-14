@@ -49,44 +49,62 @@ install_mine() {
   fi
 }
 
-# Matt Pocock's skills come as a Claude Code plugin, which updates itself.
-install_matt() {
-  local id=mattpocock-skills@claude-plugins-official
-  if ! command -v claude >/dev/null; then
-    echo "matt   skipped: claude is not on PATH. Run: claude plugin install $id"
-  elif claude plugin list --json 2>/dev/null | grep -q '"mattpocock-skills@'; then
-    echo "matt   already installed"
+# Clone or update a shallow copy of a GitHub repo in the cache. Extra args set a sparse checkout.
+fetch() { # fetch OWNER/REPO DIR [SPARSE_PATH]
+  if [ -d "$2/.git" ]; then
+    git -C "$2" fetch -q --depth 1 origin
+    git -C "$2" reset -q --hard FETCH_HEAD
+  elif [ -n "${3:-}" ]; then
+    git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/$1" "$2"
+    git -C "$2" sparse-checkout set "$3"
   else
-    # A fresh Claude Code may not know the official marketplace yet.
-    claude plugin marketplace list --json 2>/dev/null | grep -q '"claude-plugins-official"' \
-      || claude plugin marketplace add anthropics/claude-plugins-official
-    claude plugin install "$id"
-    echo "matt   installed $id"
+    git clone -q --depth 1 "https://github.com/$1" "$2"
   fi
 }
 
-# pstack lives in cursor/plugins under pstack/. Keep a shallow clone of only that
-# folder in the cache, and link the skills listed in README.md's pstack table.
-install_pstack() {
-  local src=$cache/cursor-plugins names n
-  if [ -d "$src/.git" ]; then
-    git -C "$src" fetch -q --depth 1 origin
-    git -C "$src" reset -q --hard FETCH_HEAD
-  else
-    mkdir -p "$cache"
-    git clone -q --depth 1 --filter=blob:none --sparse https://github.com/cursor/plugins "$src"
-    git -C "$src" sparse-checkout set pstack
-  fi
-  names=$(awk '/^## pstack/{f=1; next} /^## /{f=0} f' "$repo/README.md" | sed -n 's/^| `\([a-z0-9-]*\)`.*/\1/p')
-  [ -n "$names" ] || { echo "pstack: no skills found in README.md's pstack table" >&2; return 1; }
+# Skill names in the README table under heading $1, without a leading /.
+listed() {
+  awk -v h="$1" '$0 == h {f=1; next} /^## /{f=0} f' "$repo/README.md" \
+    | sed -n 's/^| `\/\{0,1\}\([a-z0-9-]*\)`.*/\1/p'
+}
+
+# Link each listed skill found under SRC_ROOT into DEST.
+link_listed() { # link_listed LABEL HEADING SRC_ROOT DEST
+  local names n d
+  names=$(listed "$2")
+  [ -n "$names" ] || { echo "$1: no skills found under '$2' in README.md" >&2; return 1; }
   for n in $names; do
-    if [ -d "$src/pstack/skills/$n" ]; then
-      link "$src/pstack/skills/$n" ~/.agents/skills/"$n" "$skill_bak"
-      echo "pstack $n"
+    # Skills sit at SRC_ROOT/<name> or one folder down, as in SRC_ROOT/engineering/<name>.
+    d=
+    for c in "$3/$n" "$3"/*/"$n"; do
+      case $c in */deprecated/*) continue ;; esac
+      [ -f "$c/SKILL.md" ] && { d=$c; break; }
+    done
+    if [ -n "$d" ]; then
+      link "$d" "$4/$n" "$skill_bak"
+      printf '%-6s %s\n' "$1" "$n"
     else
-      echo "pstack $n: not in upstream, skipped" >&2
+      echo "$1 $n: not in upstream, skipped" >&2
     fi
   done
+}
+
+# Matt Pocock's skills: the ones in the README table, linked into ~/.claude/skills.
+install_matt() {
+  mkdir -p "$cache"
+  fetch mattpocock/skills "$cache/mattpocock-skills"
+  link_listed matt "## Matt Pocock's skills" "$cache/mattpocock-skills/skills" ~/.claude/skills
+  if command -v claude >/dev/null && claude plugin list --json 2>/dev/null | grep -q '"mattpocock-skills@'; then
+    echo "matt   the mattpocock-skills plugin is also installed, so Claude sees these skills twice." >&2
+    echo "       Remove it with: claude plugin uninstall mattpocock-skills@claude-plugins-official" >&2
+  fi
+}
+
+# pstack lives in cursor/plugins under pstack/: the ones in the README table, linked into ~/.agents/skills.
+install_pstack() {
+  mkdir -p "$cache"
+  fetch cursor/plugins "$cache/cursor-plugins" pstack
+  link_listed pstack "## pstack" "$cache/cursor-plugins/pstack/skills" ~/.agents/skills
 }
 
 for p in $parts; do
