@@ -6,7 +6,6 @@
 # Safe to re-run. Re-run it after moving this folder to re-point the links.
 set -euo pipefail
 repo=$(cd "$(dirname "$0")" && pwd)
-cache=${XDG_CACHE_HOME:-$HOME/.cache}/skill-sets
 parts=${*:-mine matt pstack}
 mkdir -p ~/.agents/skills ~/.claude/skills
 
@@ -49,67 +48,39 @@ install_mine() {
   fi
 }
 
-# Clone or update a shallow copy of one folder of a GitHub repo in the cache.
-fetch() { # fetch OWNER/REPO DIR PATH
-  if [ -d "$2/.git" ]; then
-    git -C "$2" fetch -q --depth 1 origin
-    git -C "$2" reset -q --hard FETCH_HEAD
-  else
-    git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/$1" "$2"
-    git -C "$2" sparse-checkout set "$3"
-  fi
-}
-
 # Skill names in the README table under heading $1, without a leading /.
 listed() {
   awk -v h="$1" '$0 == h {f=1; next} /^## /{f=0} f' "$repo/README.md" \
     | sed -n 's/^| `\/\{0,1\}\([a-z0-9-]*\)`.*/\1/p'
 }
 
-# Link each listed skill found under SRC_ROOT into DEST.
-link_listed() { # link_listed LABEL HEADING SRC_ROOT DEST
-  local names n d
-  names=$(listed "$2")
-  [ -n "$names" ] || { echo "$1: no skills found under '$2' in README.md" >&2; return 1; }
-  for n in $names; do
-    # Skills sit at SRC_ROOT/<name> or one folder down, as in SRC_ROOT/engineering/<name>.
-    d=
-    for c in "$3/$n" "$3"/*/"$n"; do
-      case $c in */deprecated/*) continue ;; esac
-      [ -f "$c/SKILL.md" ] && { d=$c; break; }
-    done
-    if [ -n "$d" ]; then
-      link "$d" "$4/$n" "$skill_bak"
-      printf '%-6s %s\n' "$1" "$n"
-    else
-      echo "$1 $n: not in upstream, skipped" >&2
-    fi
-  done
-}
-
-# Matt Pocock's skills: the ones in the README table, through the skills CLI into
-# ~/.claude/skills. `npx skills update -g` updates them later.
-install_matt() {
+# Install the skills listed under a README heading with the skills CLI.
+# `npx skills update -g` updates them later.
+npx_add() { # npx_add LABEL OWNER/REPO AGENT HEADING
   local names
-  names=$(listed "## Matt Pocock's skills")
-  [ -n "$names" ] || { echo "matt: no skills found in README.md's table" >&2; return 1; }
+  names=$(listed "$4")
+  [ -n "$names" ] || { echo "$1: no skills found under '$4' in README.md" >&2; return 1; }
   if ! command -v npx >/dev/null; then
-    echo "matt   skipped: npx is not on PATH" >&2
+    echo "$1: skipped, npx is not on PATH" >&2
     return
   fi
   # shellcheck disable=SC2086 # one -s argument per skill name
-  npx -y skills@latest add mattpocock/skills -g -y -a claude-code -s $names
+  npx -y skills@latest add "$2" -g -y -a "$3" -s $names
+}
+
+# Matt Pocock's skills, into ~/.claude/skills.
+install_matt() {
+  npx_add matt mattpocock/skills claude-code "## Matt Pocock's skills"
   if command -v claude >/dev/null && claude plugin list --json 2>/dev/null | grep -q '"mattpocock-skills@'; then
     echo "matt   the mattpocock-skills plugin is also installed, so Claude sees these skills twice." >&2
     echo "       Remove it with: claude plugin uninstall mattpocock-skills@claude-plugins-official" >&2
   fi
 }
 
-# pstack lives in cursor/plugins under pstack/: the ones in the README table, linked into ~/.agents/skills.
+# pstack lives in cursor/plugins under pstack/. The codex agent's folder is
+# ~/.agents/skills, where pstack has always gone.
 install_pstack() {
-  mkdir -p "$cache"
-  fetch cursor/plugins "$cache/cursor-plugins" pstack
-  link_listed pstack "## pstack" "$cache/cursor-plugins/pstack/skills" ~/.agents/skills
+  npx_add pstack cursor/plugins codex "## pstack"
 }
 
 for p in $parts; do

@@ -23,12 +23,12 @@ Name parts to install only those. `install.sh mine` installs this repo and nothi
 | Part | What `install.sh` does |
 | --- | --- |
 | `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/`, and links each file in `hooks/` into `~/.claude/hooks/`. Also links `scripts/check.sh` as the git pre-commit hook. |
-| `matt` | Runs `npx skills add mattpocock/skills -g -a claude-code` for the skills in the [Matt Pocock's skills](#matt-pococks-skills) table, which copies them into `~/.claude/skills/`. Update them with `npx skills update -g`. Warns if the `mattpocock-skills` plugin is also installed, since Claude would then see each skill twice. |
-| `pstack` | Keeps a shallow clone of `pstack/` from [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack) in `~/.cache/skill-sets/`, updates it, and links the skills in the [pstack](#pstack) table into `~/.agents/skills/`. |
+| `matt` | Runs `npx skills add mattpocock/skills -g -a claude-code` for the skills in the [Matt Pocock's skills](#matt-pococks-skills) table, which copies them into `~/.claude/skills/`. Warns if the `mattpocock-skills` plugin is also installed, since Claude would then see each skill twice. |
+| `pstack` | Runs `npx skills add cursor/plugins -g -a codex` for the skills in the [pstack](#pstack) table, which copies them into `~/.agents/skills/`. pstack lives in the `pstack/` folder of [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). |
 
-Both outside sets install only the skills listed in their table below, not the whole set. Add a row to install another skill. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
+Both outside sets install only the skills listed in their table below, not the whole set. Add a row and re-run the script to install another skill. Update them with `npx skills update -g`. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
 
-A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice. Re-run the script after you move the folder, add a skill or want the latest pstack.
+A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice. Re-run the script after you move the folder or add a skill.
 
 ## Setup
 
@@ -207,7 +207,7 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh m
 
 ## pstack
 
-Source: [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack), by poteto. `install.sh pstack` links the skills in this table into `~/.agents/skills/`.
+Source: [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack), by poteto. `install.sh pstack` installs the skills in this table with the `skills` CLI.
 
 | Skill | What it does |
 | --- | --- |
