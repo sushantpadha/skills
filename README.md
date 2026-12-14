@@ -12,13 +12,21 @@ The skills only, into Claude Code, Codex, Cursor, OpenCode and other agents, usi
 npx skills add sushantpadha/skills
 ```
 
-Skills, global agent docs and hooks together, linked from a clone:
+Everything, linked from a clone: my skills, global agent docs and hooks, Matt Pocock's skills and pstack:
 
 ```bash
 git clone https://github.com/sushantpadha/skills ~/skills && ~/skills/install.sh
 ```
 
-`install.sh` links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/`, and links each file in `hooks/` into `~/.claude/hooks/`. Existing real files are renamed to `<name>.bak`. It also links `scripts/check.sh` as the git pre-commit hook. Re-run it after you move the folder or add a skill.
+Name parts to install only those. `install.sh mine` installs this repo and nothing else.
+
+| Part | What `install.sh` does |
+| --- | --- |
+| `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/`, and links each file in `hooks/` into `~/.claude/hooks/`. Also links `scripts/check.sh` as the git pre-commit hook. |
+| `matt` | Runs `claude plugin install mattpocock-skills@claude-plugins-official`, adding the official marketplace first if Claude Code doesn't have it. Skips the step if the plugin is already installed or `claude` isn't on `PATH`. The plugin updates itself. |
+| `pstack` | Keeps a shallow clone of `pstack/` from [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack) in `~/.cache/skill-sets/`, updates it, and links the skills in the [pstack](#pstack) table into `~/.agents/skills/`. Add a row to that table to install another pstack skill. |
+
+A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice. Re-run the script after you move the folder, add a skill or want the latest pstack.
 
 ## Setup
 
@@ -142,7 +150,7 @@ Neither skill knows this repo's conventions, so apply them by hand:
 - Put the skill in `skills/<name>/SKILL.md` and start the name with `big-`.
 - Set `disable-model-invocation: true` unless Claude should start the skill by itself.
 - Add a row to the [Mine](#mine) table, and to the install-together table if it calls another skill.
-- Re-run `install.sh` to link it.
+- Re-run `install.sh mine` to link it.
 
 The [pre-commit check](#repo-check) fails the commit if any of the first three is missing.
 
@@ -196,7 +204,7 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills). Installed wit
 
 ## pstack
 
-Source: [poteto/pstack](https://github.com/poteto/pstack), copied into `~/.agents/skills/`.
+Source: [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack), by poteto. `install.sh pstack` links the skills in this table into `~/.agents/skills/`.
 
 | Skill | What it does |
 | --- | --- |
