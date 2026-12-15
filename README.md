@@ -40,6 +40,7 @@ In [`agent-docs/`](agent-docs). They are the same for every agent.
 | --- | --- |
 | [`CLAUDE.md`](agent-docs/CLAUDE.md) | Global instructions: short prose, minimal diffs, cheap checks, and Haiku or Sonnet for most subagents. Requires `writing-for-agents` and `unslop` for agent docs. |
 | [`statusline.sh`](agent-docs/statusline.sh) | Status line with model name, effort level and context window use. |
+| [`obsidian-edit.sh`](agent-docs/obsidian-edit.sh) | `$VISUAL` wrapper, so `Ctrl+G` edits the prompt in Obsidian. It copies the prompt into the vault, opens it, and waits for Enter in the terminal. I set `VISUAL` in the `env` block of `settings.json` by hand. |
 
 ### Hooks
 
