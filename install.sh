@@ -68,13 +68,14 @@ npx_add() { # npx_add LABEL OWNER/REPO AGENT HEADING
   npx -y skills@latest add "$2" -g -y -a "$3" -s $names
 }
 
-# Matt Pocock's skills, into ~/.claude/skills.
+# Matt Pocock's skills, as a Claude Code plugin. The plugin prefixes each skill
+# with mattpocock-skills:, so it can't clash with a same-named skill.
 install_matt() {
-  npx_add matt mattpocock/skills claude-code "## Matt Pocock's skills"
-  if command -v claude >/dev/null && claude plugin list --json 2>/dev/null | grep -q '"mattpocock-skills@'; then
-    echo "matt   the mattpocock-skills plugin is also installed, so Claude sees these skills twice." >&2
-    echo "       Remove it with: claude plugin uninstall mattpocock-skills@claude-plugins-official" >&2
+  if ! command -v claude >/dev/null; then
+    echo "matt: skipped, claude is not on PATH" >&2
+    return
   fi
+  claude plugin install mattpocock-skills@claude-plugins-official
 }
 
 # pstack lives in cursor/plugins under pstack/. The codex agent's folder is

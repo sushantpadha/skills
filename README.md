@@ -23,10 +23,10 @@ Name parts to install only those. `install.sh mine` installs this repo and nothi
 | Part | What `install.sh` does |
 | --- | --- |
 | `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/`, and links each file in `hooks/` into `~/.claude/hooks/`. Also links `scripts/check.sh` as the git pre-commit hook. |
-| `matt` | Runs `npx skills add mattpocock/skills -g -a claude-code` for the skills in the [Matt Pocock's skills](#matt-pococks-skills) table, which copies them into `~/.claude/skills/`. Warns if the `mattpocock-skills` plugin is also installed, since Claude would then see each skill twice. |
+| `matt` | Runs `claude plugin install mattpocock-skills@claude-plugins-official`. The plugin prefixes each skill with `mattpocock-skills:`, so it never clashes with a same-named skill. |
 | `pstack` | Runs `npx skills add cursor/plugins -g -a codex` for the skills in the [pstack](#pstack) table, which copies them into `~/.agents/skills/`. pstack lives in the `pstack/` folder of [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). |
 
-Both outside sets install only the skills listed in their table below, not the whole set. Add a row and re-run the script to install another skill. Update them with `npx skills update -g`. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
+pstack installs only the skills listed in its table below. Add a row and re-run the script to install another one. Update pstack with `npx skills update -g`. The Matt plugin installs the whole set; its table lists the skills I use. Update it from `/plugin`. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
 
 A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice. Re-run the script after you move the folder or add a skill.
 
@@ -39,7 +39,7 @@ In [`agent-docs/`](agent-docs). They are the same for every agent.
 | File | What it is |
 | --- | --- |
 | [`CLAUDE.md`](agent-docs/CLAUDE.md) | Global instructions: short prose, minimal diffs, cheap checks, and Haiku or Sonnet for most subagents. Requires `writing-for-agents` and `unslop` for agent docs. |
-| [`statusline.sh`](agent-docs/statusline.sh) | Status line with model name, effort level and context window use. |
+| [`statusline.sh`](agent-docs/statusline.sh) | Status line with model name, effort level and context window use. Writes the context use to `/tmp/cc-nudge/` for `session-nudge.sh`. |
 | [`obsidian-edit.sh`](agent-docs/obsidian-edit.sh) | `$VISUAL` wrapper, so `Ctrl+G` edits the prompt in Obsidian. It copies the prompt into the vault, opens it, and waits for Enter in the terminal. I set `VISUAL` in the `env` block of `settings.json` by hand. |
 
 ### Hooks
@@ -48,9 +48,16 @@ In [`hooks/`](hooks). `install.sh` links each file on its own, so the state and 
 
 | File | What it is |
 | --- | --- |
-| [`session-nudge.sh`](hooks/session-nudge.sh) | `UserPromptSubmit` hook that adds one-line nudges to Claude's context: a weekly retro, saving a rule after 3 corrections, and `/handoff` at 30 prompts. |
-| `claude-notifier-on-*.js`, `_lib/`, `claude-notifier-config.json` | Desktop popup and sound when Claude finishes, asks a question or needs permission. |
+| [`session-nudge.sh`](hooks/session-nudge.sh) | `UserPromptSubmit` hook that adds one-line nudges to Claude's context: a weekly retro, saving a rule after 3 corrections, and `/handoff` at 60% context use. It ignores subagent reports and harness notifications. |
+| `claude-notifier-on-*.js`, `_lib/`, `claude-notifier-config.json` | Desktop popup and sound when Claude finishes, asks a question, needs permission or a subagent stops. |
 | `cc_ring/` | Plays a sound on `Stop`. |
+
+Two hooks live only in `settings.json`:
+
+| Hook | What it does |
+| --- | --- |
+| `PreToolUse` on Bash: `rtk hook claude` | Rewrites Bash commands to shorter-output versions. See [Other setup](#other-setup). |
+| `SessionStart` with the `compact` matcher | Echoes a nudge to suggest `/handoff` right after a compaction. |
 
 Matt's `/retro` and `/handoff` run only when I type them, so the nudges tell Claude to suggest them, not run them.
 
@@ -88,6 +95,24 @@ Last updated: 2026-12-14.
 
 Each workflow below lists the few skills I reach for. The per-set sections after it describe every skill in one line.
 
+### Models and effort
+
+The default is Opus at medium effort, set in `settings.json`. Use Sonnet 5.5 at medium for routine edits, Opus for planning and review, and high or xhigh only for hard debugging. Subagents use Haiku or Sonnet, as the global `CLAUDE.md` says; hooks can't set that.
+
+For a multi-file change that skips `/to-spec`, start in plan mode (Shift+Tab).
+
+### Prompting
+
+These come from Anthropic's prompting pages for Opus 5.5 and Sonnet 5.5, and from a review of my last 80 prompts:
+
+- Change the effort level to change how much Claude thinks. "Think carefully" and "think less" lines don't work reliably.
+- Name the exact thing to avoid, as in "don't add tests". Write "Use X when..." in place of "CRITICAL: you MUST use X".
+- Give a deliverable and the freedom to decide. "Build the whole mini-games on your own" worked well.
+- Name the target when resuming. "Keep working on ticket 12" beats "keep working".
+- Number the asks when one prompt holds several.
+- Sonnet 5.5 at low or medium effort may skip checks, and it adds tests and docs nobody asked for. At xhigh it starts its own review subagents.
+- Opus 5.5 can stop early on long unattended runs. Give it a checklist.
+
 ### Matt's iteration loop
 
 For a feature or a multi-file change, I run Matt's loop. Each step writes a doc or a ticket that the next step reads, so no step depends on chat history. Run `/setup-matt-pocock-skills` once per repo to set the issue tracker and doc layout.
@@ -124,9 +149,10 @@ When the work isn't tracked in docs:
 
 - `/handoff` (Matt) writes a handoff doc to `/tmp` that names the skills the next session should load. Start a fresh session from it.
 - `/compact` (built-in) summarizes the conversation in place. It is cheaper than a handoff but loses detail.
+- `/clear` (built-in) starts over between unrelated tasks.
 - `show-me-your-work` (pstack) keeps a TSV decision log during unattended work, which a later session can read.
 
-The [`session-nudge.sh`](#hooks) hook suggests `/handoff` at 30 prompts in one session. A `SessionStart` hook with the `compact` matcher suggests it right after a compaction.
+The [`session-nudge.sh`](#hooks) hook suggests `/handoff` at 60% context use. A `SessionStart` hook with the `compact` matcher suggests it right after a compaction.
 
 ### Meta workflow
 
@@ -184,7 +210,7 @@ Some of my skills call others. Install these together:
 
 ## Matt Pocock's skills
 
-Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh matt` installs the skills in this table with the `skills` CLI. Skills shown with a `/` run only when I type them.
+Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh matt` installs the whole set as a plugin. This table lists the skills I use. Skills shown with a `/` run only when I type them.
 
 | Skill | What it does |
 | --- | --- |
@@ -257,6 +283,6 @@ Both are installed but disabled in `settings.json`. Ponytail's `SessionStart` ho
 
 ## Caveats
 
-- `tdd` exists in both Matt's skills and pstack. `install.sh` puts Matt's in `~/.claude/skills/`, where Claude Code loads it, and pstack's in `~/.agents/skills/`.
+- `tdd` exists in both Matt's skills and pstack. Matt's loads as `mattpocock-skills:tdd` from the plugin, and pstack's as `tdd`.
 - The built-ins list is what I use most. It is not every built-in skill.
 - I have only run `/setup-matt-pocock-skills`, `/to-spec`, `/to-tickets` and `/implement` in one project so far.

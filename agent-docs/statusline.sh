@@ -13,4 +13,7 @@ pct=$(jq -r '
        + ($c.current_usage.cache_read_input_tokens // 0)) * 100 / $c.context_window_size
     else 0 end
   | floor' <<<"$input" 2>/dev/null)
+# Share context use with hooks/session-nudge.sh.
+sid=$(jq -r '.session_id // empty' <<<"$input")
+[ -n "$sid" ] && { d=${NUDGE_STATE:-/tmp/cc-nudge}; mkdir -p "$d"; echo "${pct:-0}" > "$d/$sid.ctx"; }
 printf '\033[93m%s\033[0m%b \033[93mctx %s%%\033[0m ' "$model" "${effort:+ \033[33m($effort)\033[0m}" "${pct:-0}"

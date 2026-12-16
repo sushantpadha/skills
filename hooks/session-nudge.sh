@@ -2,13 +2,17 @@
 # UserPromptSubmit hook. Prints a one-line nudge into Claude's context:
 # - once a week, on the first prompt of a session: run a retro
 # - after 3 corrections in a session: save the rule
-# - at 30 prompts in a session: hand off to a fresh session
-# Per-session counters live in /tmp and reset on reboot.
+# - at 60% context use: hand off to a fresh session
+# Per-session counters live in /tmp and reset on reboot. statusline.sh writes
+# the context percentage to $dir/<session>.ctx.
 # Set NUDGE_STATE to a scratch directory to test without touching real state.
 in=$(cat)
 sid=$(jq -r '.session_id // "x"' <<<"$in")
 prompt=$(jq -r '.prompt // ""' <<<"$in")
 dir=${NUDGE_STATE:-/tmp/cc-nudge}; mkdir -p "$dir"
+
+# Subagent reports and harness notifications arrive as prompts. Skip them.
+grep -qE '^(Another Claude session sent a message|\[SYSTEM NOTIFICATION)|<agent-message|<task-notification' <<<"$prompt" && exit 0
 
 prompts=$(( $(cat "$dir/$sid.p" 2>/dev/null || echo 0) + 1 ))
 echo "$prompts" > "$dir/$sid.p"
@@ -25,5 +29,9 @@ if grep -qiE '(too long|shorter|simplify|trim|overdone|overcomplicat|keep it (si
   [ "$corr" -eq 3 ] && echo "Nudge: the user has corrected you 3 times this session. Restate their standing rule in one line and offer to save it to CLAUDE.md or a skill."
 fi
 
-[ "$prompts" -eq 30 ] && echo "Nudge: this session has 30 prompts. Suggest the user type /handoff (Matt's skill) and continue in a fresh session."
+ctx=$(cat "$dir/$sid.ctx" 2>/dev/null || echo 0)
+if [ "${ctx:-0}" -ge 60 ] && [ ! -e "$dir/$sid.h" ]; then
+  touch "$dir/$sid.h"
+  echo "Nudge: this session has used ${ctx}% of its context. Suggest the user type /handoff (Matt's skill) and continue in a fresh session, or /clear if the next task is unrelated."
+fi
 exit 0
