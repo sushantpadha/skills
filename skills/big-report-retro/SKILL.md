@@ -22,7 +22,7 @@ Read `docs/agents/big-report.md`. If it does not exist, reply "Run `/big-report-
    - metric names now used in figures
    - tier 1 or tier 2 findings that keep coming back and belong in the doc as project rules
 3. Propose each change with the current text, the new text, and the part of the session that supports it.
-4. List separately any lesson that applies beyond this project, as a suggested edit to a file under `~/.agents/skills/big-report-*`. The author makes those edits in dotfiles.
-5. Apply the project doc changes the author approves.
+4. List separately any lesson that applies beyond this project, as a suggested edit to a big-report skill file. The author makes those edits.
+5. Apply the changes the author approves to the project doc and `PLAN.md`.
 
 Done when the author has approved or rejected every proposed change.

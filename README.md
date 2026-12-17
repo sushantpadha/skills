@@ -192,7 +192,7 @@ In [`skills/`](skills). Every skill I write starts with `big-`, and runs only wh
 | [`big-human-docs`](skills/big-human-docs/SKILL.md) | Writes READMEs, guides and comments by applying pstack's `unslop` with two rule changes. Claude starts it by itself. |
 | [`big-maintenance-skill`](skills/big-maintenance-skill/SKILL.md) | Scans a project and files one maintenance issue for an agent to run later. |
 | [`big-report-setup`](skills/big-report-setup/SKILL.md) | Records a report's core idea, audience, data, format and template in `docs/agents/big-report.md`. |
-| [`big-report-writing`](skills/big-report-writing/SKILL.md) | Writes a report in six modes: template, cleanup, evaluation section, feedback, finalize and apply a spec. |
+| [`big-report-writing`](skills/big-report-writing/SKILL.md) | Writes a report in seven modes: template, paraphrase, evaluation section, figures, feedback, finalize and apply a spec. |
 | [`big-report-auditing`](skills/big-report-auditing/SKILL.md) | Reads a report as a co-researcher, raises concerns as questions, checks citations and writes `<report>.audit.md`. |
 | [`big-report-retro`](skills/big-report-retro/SKILL.md) | Compares a finished session with `docs/agents/big-report.md` and proposes updates. |
 | [`big-meta-retro`](skills/big-meta-retro/SKILL.md) | Reads all conversations since the last run and proposes changes to my global config, skills, plugins, MCP servers and hooks. |

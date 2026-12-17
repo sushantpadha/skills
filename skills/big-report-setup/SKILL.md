@@ -13,16 +13,20 @@ Write `docs/agents/big-report.md`. The other big-report skills stop when it is m
 1. If `docs/agents/big-report.md` exists, show it, ask what to change, apply the changes, and stop.
 2. Ask these questions together, in one message:
    - What is the core idea or claim of the report, in one sentence?
-   - Who is it for, and where is it going (a course, a paper, a team)?
-   - Which data does the report use, and which data must it never use? Any form works, such as "everything except a few scratch folders" or "these data folders". Suggest the include and exclude format from the template.
+   - Who is it for, and where is it going, such as a course, a paper or a team? Is there a rubric, a list of required sections or a length limit?
+   - Should background be its own section after the introduction, which is the default, or folded into the introduction with related work just before the conclusion?
+   - Does the report need an AI-use disclosure or a team contribution statement?
+   - Which colors should figures use? The default is #483e8c, #1b76d2 and #dc8969.
+   - Which data does the report use, and which data must it never use? Any form works, such as "everything except a few scratch folders" or "these data folders".
    - What is out of scope or known to be weak?
    - Which folder should hold the report? The default is `report/`. Every file the big-report skills create goes in this folder.
-   - Is it markdown or LaTeX? For LaTeX, which older project's report should the template come from?
-3. For LaTeX, find the files the old report builds with: the preamble `.tex` files pulled in by `\input` or `\include`, plus any `.sty`, `.cls` and `.bst` files. Copy them into the report folder and list what you copied.
-4. Record these four things. Read them from the old report where it has them, and ask the author for the rest:
+   - Is it markdown or LaTeX? For LaTeX, which template should it use: an older project's report, a venue template, or none?
+3. For LaTeX with a template source, find the files it builds with: the preamble `.tex` files pulled in by `\input` or `\include`, plus any `.sty`, `.cls` and `.bst` files. Copy them into the report folder and list what you copied.
+4. Record these things. Read them from the old report where it has them, and ask the author for the rest:
    - The outline, meaning the section list or the per-task layout.
-   - The TODO marker. Use the project's own macro if it has one, such as `\brt{...}`. Otherwise use the default from general rule 11, and add `xcolor` for LaTeX.
+   - The TODO marker. Use the project's own macro if it has one, such as `\brt{...}`. Otherwise use the default from G.7, and add `xcolor` for LaTeX.
    - The build command.
+   - For LaTeX, the macro for the method name, such as `\method`. Create one when the old report has none.
    - The scripts that generate tables and figures, and the files each one writes.
 5. Turn the data answer into include and exclude lists, with a path or glob and a one-line role for each entry. Confirm the lists with the author.
 6. Terms, metric names and project rules are optional at this point. Tell the author about the three choices:
@@ -36,9 +40,9 @@ Write `docs/agents/big-report.md`. The other big-report skills stop when it is m
    - `report.sh`, an executable script that runs the generator scripts and then the build command. Finalize mode runs it.
    - `PLAN.md`, a summary of the report written for the author. Give each section a short entry with the point it makes, the key results or figures it uses, and a status of `todo`, `draft` or `done`. Fill it from the outline and the core idea.
    - `.gitignore` with the line `.scratch/`.
-9. Add this line to the project `CLAUDE.md`, creating the file if needed: "- Report writing: project details for the big-report skills live in `docs/agents/big-report.md`."
+9. Add this line to the project's agent instructions file (`CLAUDE.md`, `AGENTS.md` or equivalent), creating `CLAUDE.md` if none exists: "- Report writing: project details for the big-report skills live in `docs/agents/big-report.md`."
 
-Done when the doc exists with every field filled or marked TODO, `report.sh` runs, `PLAN.md` lists every section, and `CLAUDE.md` holds the pointer.
+Done when the doc exists with every field filled or marked TODO, `report.sh` runs, `PLAN.md` lists every section, and the agent instructions file holds the pointer.
 
 ## Template
 
@@ -51,16 +55,22 @@ Done when the doc exists with every field filled or marked TODO, `report.sh` run
 
 ## Audience and venue
 
+- Audience: <readers, venue>
+- Rubric and required sections: <items, or none>
+- Length limit: <limit, or none>
+
 ## Report
 
 - Folder: <report/>
 - Main file: <path>
 - Format: <markdown | LaTeX>
-- Template files: <paths>, copied from <old project path>
-- Outline: <sections, or the per-task layout>
+- Template files: <paths>, copied from <source, or none>
+- Outline: <sections, or the per-task layout>, with background <separate | folded into the introduction>, plus <AI-use disclosure, contribution statement, or neither>
+- Method macro: <LaTeX macro, or none>
+- Figure style: <colors>
 - TODO marker: <macro or default>
 - Build: `<report folder>/report.sh`, which runs <build command>
-- Generators: <script> -> <files it writes>. Edit the script, never its output.
+- Generators: <script> -> <files it writes>.
 
 ## Data
 

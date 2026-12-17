@@ -1,9 +1,6 @@
 # Design and implementation section rules
 
-Audits cite these as `design N`. The general rules apply too.
-
-1. Describe what we built by its mechanism: the components, the data flow, and the order things happen in.
-2. Give the reason for each choice a reader would question. Name an alternative only when we considered it, and say why we chose against it.
-3. Use the component names from the code.
-4. Keep design apart from implementation. Design says what we built and why. Implementation says how we built it, such as the languages, libraries and sizes.
-5. Draw a diagram when three or more components interact, and refer to it in the text.
+- D.1 Describe what we built by its mechanism: the components, the data flow, and the order things happen in.
+- D.2 Keep design apart from implementation. Design says what we built and why. Implementation says how we built it, such as the languages, libraries and sizes.
+- D.3 When three or more components interact, open the design section with an architecture diagram, before the text describes any component. Label each arrow with what moves along it, such as tensor shapes, vectors, requests or messages.
+- D.4 When the method fits in a few lines, show it as code, such as PyTorch. Use pseudocode when the method is more conceptual than code.
