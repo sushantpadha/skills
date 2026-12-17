@@ -41,4 +41,6 @@ A project AGENTS.md or CLAUDE.md holds only project commands and pointers to doc
 ## Shell IO
 
 - When RTK is installed, prefix supported shell commands with `rtk` yourself: `rtk git status`, `rtk grep`, `rtk find`.
-- Run `wc -l` before reading a whole file.
+- Start searches in the relevant paths. List matching files or limit the first pass to about 40 matches. Expand when the task needs more.
+- Read the section around the matching lines first. Run `wc -l` before reading a whole file.
+- Keep routine command output under about 4,000 characters. Return the status and relevant failures, and fetch more detail when needed.
