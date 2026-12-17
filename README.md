@@ -18,13 +18,15 @@ Everything, linked from a clone: my skills, global agent docs and hooks, Matt Po
 git clone https://github.com/sushantpadha/skills ~/skills && ~/skills/install.sh
 ```
 
+Claude Code uses `$CLAUDE_CONFIG_DIR` (default `~/.claude`) and Codex uses `$CODEX_HOME` (default `~/.codex`). The paths below assume those defaults.
+
 Name parts to install only those. `install.sh mine` installs this repo and nothing else.
 
 | Part | What `install.sh` does |
 | --- | --- |
 | `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/` and `AGENTS.md` into `~/.codex/` (or `$CODEX_HOME`), and links each file in `hooks/` into `~/.claude/hooks/`. Also links `scripts/check.sh` as the git pre-commit hook. |
 | `matt` | Installs Matt's native plugin in Claude Code and Codex if their CLIs are on PATH. |
-| `pstack` | Runs `npx skills add cursor/plugins -g -a codex -a claude-code` for the skills in the [pstack](#pstack) table, which installs them in `~/.agents/skills/` for both agents. pstack lives in the `pstack/` folder of [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). |
+| `pstack` | Runs `npx skills add cursor/plugins -g -a codex` for the skills in the [pstack](#pstack) table, which installs them in `~/.agents/skills/`. The installer links them into Claude Code's skills directory. pstack lives in the `pstack/` folder of [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). |
 
 pstack installs only the skills listed in its table below. Add a row and re-run the script to install another one. Update pstack with `npx skills update -g`. The Matt plugins install the whole set. The table lists the skills I use. Each agent handles plugin updates. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
 

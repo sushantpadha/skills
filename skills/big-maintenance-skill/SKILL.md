@@ -14,7 +14,7 @@ File one maintenance issue for the current project. Only file it. Leave the main
    - agent-facing docs: `CLAUDE.md`, `AGENTS.md`, `docs/agents/*`, and anything they point to
    - project skills and configs under `.claude/`
    - stale files: old specs, notes, feedback and leftovers
-   - repo hygiene: run `git status --ignored`, `git branch --merged` and `git branch -r --merged`, and `git worktree list`. Also check `.claude/worktrees/` and the project's memory directory, `~/.claude/projects/<project-slug>/memory/`.
+   - repo hygiene: run `git status --ignored`, `git branch --merged` and `git branch -r --merged`, and `git worktree list`. Also check `.claude/worktrees/` and the project's memory directory, `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/<project-slug>/memory/`.
    - for each stale file or branch, note the evidence on whether its purpose is done, for example Pages already enabled or the branch already merged
 2. **Quote the hard gates.** Copy every rule the human wrote as a gate, verbatim, with its file and line. Examples are "only when the human asks" and "never point at production". The executing agent and the final report check each one off this list.
 3. **Fill the template** below. Replace each `<slot>` with the scan results.

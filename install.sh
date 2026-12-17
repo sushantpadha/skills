@@ -8,7 +8,8 @@
 set -euo pipefail
 repo=$(cd "$(dirname "$0")" && pwd)
 parts=${*:-mine matt pstack}
-mkdir -p ~/.agents/skills ~/.claude/skills
+claude_dir=$(realpath -m -- "${CLAUDE_CONFIG_DIR:-$HOME/.claude}")
+mkdir -p ~/.agents/skills "$claude_dir/skills"
 
 link() { # link SRC DEST [BACKUP_DIR]: move a real file or folder at DEST aside, then link
   if [ -e "$2" ] && [ ! -L "$2" ]; then
@@ -27,23 +28,23 @@ install_mine() {
   for s in "$repo"/skills/*/; do
     n=$(basename "$s")
     link "${s%/}" ~/.agents/skills/"$n" "$skill_bak"
-    link ../../.agents/skills/"$n" ~/.claude/skills/"$n" "$skill_bak"
+    link "$HOME/.agents/skills/$n" "$claude_dir/skills/$n" "$skill_bak"
     echo "skill  $n"
   done
   for f in "$repo"/agent-docs/*; do
-    link "$f" ~/.claude/"$(basename "$f")"
+    link "$f" "$claude_dir/$(basename "$f")"
     echo "doc    $(basename "$f")"
   done
   mkdir -p "${CODEX_HOME:-$HOME/.codex}"
   link "$repo/agent-docs/AGENTS.md" "${CODEX_HOME:-$HOME/.codex}/AGENTS.md"
   echo "doc    Codex AGENTS.md"
-  # Link hook files one by one, so runtime state and logs stay in ~/.claude/hooks.
+  # Link hook files one by one, so runtime state and logs stay in the Claude config directory.
   # _lib holds only code, so it is linked whole.
   ( cd "$repo/hooks"
     for f in $(find . -path ./_lib -prune -o -type f -print) ./_lib; do
       f=${f#./}
-      mkdir -p ~/.claude/hooks/"$(dirname "$f")"
-      link "$repo/hooks/$f" ~/.claude/hooks/"$f"
+      mkdir -p "$claude_dir/hooks/$(dirname "$f")"
+      link "$repo/hooks/$f" "$claude_dir/hooks/$f"
       echo "hook   $f"
     done )
   if [ -d "$repo/.git" ]; then
@@ -61,7 +62,7 @@ listed() {
 # Install the skills listed under a README heading with the skills CLI.
 # `npx skills update -g` updates them later.
 npx_add() { # npx_add LABEL OWNER/REPO HEADING
-  local names
+  local names n
   names=$(listed "$3")
   [ -n "$names" ] || { echo "$1: no skills found under '$3' in README.md" >&2; return 1; }
   if ! command -v npx >/dev/null; then
@@ -69,7 +70,11 @@ npx_add() { # npx_add LABEL OWNER/REPO HEADING
     return
   fi
   # shellcheck disable=SC2086 # one -s argument per skill name
-  npx -y skills@latest add "$2" -g -y -a codex -a claude-code -s $names
+  npx -y skills@latest add "$2" -g -y -a codex -s $names
+  for n in $names; do
+    [ -f "$HOME/.agents/skills/$n/SKILL.md" ] || { echo "$1: missing shared skill $n" >&2; return 1; }
+    link "$HOME/.agents/skills/$n" "$claude_dir/skills/$n" "$skill_bak"
+  done
 }
 
 # Use native plugins for Matt's skills to keep their namespaces and updates.
@@ -87,7 +92,7 @@ install_matt() {
   fi
 }
 
-# The skills CLI installs pstack in ~/.agents/skills for both agents.
+# Install pstack once in ~/.agents/skills, then link it for Claude Code.
 install_pstack() {
   npx_add pstack cursor/plugins "## pstack"
 }

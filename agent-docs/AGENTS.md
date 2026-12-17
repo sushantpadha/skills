@@ -29,7 +29,7 @@ A project AGENTS.md or CLAUDE.md holds only project commands and pointers to doc
 
 ## Delegation
 
-- When model selection is available, choose a mid-tier model for routine subagent work, a lightweight model for mechanical passes like counting and extraction, and a stronger model only when I ask or the task needs it.
+- Before every subagent call, explicitly select the lowest-token-use model capable of the task whenever model selection is supported. Use lightweight models for mechanical work, mid-tier models for routine work, and stronger models only when I ask or the task needs them. Check the model argument before dispatch; do not silently inherit the parent model.
 - Ask each subagent for findings with file:line references, in 300 words or fewer.
 
 ## Shell IO

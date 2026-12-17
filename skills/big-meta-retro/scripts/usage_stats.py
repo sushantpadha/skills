@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Daily Claude Code usage from transcripts in ~/.claude/projects.
+"""Daily Claude Code usage from transcripts in the Claude config directory.
 
 Usage: usage_stats.py SINCE_YYYY-MM-DD OUT_DIR
 Writes OUT_DIR/usage.csv and OUT_DIR/usage.png, prints a summary.
 """
-import csv, json, sys
+import csv, json, os, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -16,7 +16,8 @@ prompts = Counter()          # day -> prompts typed by the user
 tools = Counter()
 seen = set()                 # one API message is split over several lines with the same usage
 
-for f in Path.home().glob(".claude/projects/**/*.jsonl"):
+claude_dir = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").expanduser()
+for f in (claude_dir / "projects").rglob("*.jsonl"):
     for line in f.open(errors="ignore"):
         try:
             r = json.loads(line)
