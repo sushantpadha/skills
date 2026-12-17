@@ -71,7 +71,7 @@ Matt's `/retro` and `/handoff` run only when I type them, so the nudges tell Cla
 - [RTK](https://github.com/rtk-ai/rtk) 0.49 is installed hook-only, with `rtk init -g --hook-only`. Its `PreToolUse` hook, `rtk hook claude`, rewrites Bash commands to versions with shorter output. We skip `RTK.md`, because it adds about 400 tokens to every session. The shared `AGENTS.md` tells both agents to type the `rtk` prefix when RTK is installed. In Claude's auto mode, a command the hook rewrites goes back for a second review. Codex also supports RTK. Its hook setup stays manual, since `rtk init -g --codex` can modify the linked `AGENTS.md`.
 - claude.ai connectors are off in Claude Code, with `ENABLE_CLAUDEAI_MCP_SERVERS=false` in `settings.json`. They added about 5k tokens to every session and most went unused. I add MCP servers back per project with `claude mcp add`.
 
-See [Claude Code tool token usage](docs/claude-tool-tokens.md) for the session sample and the output limits it informed.
+See [Claude Code tool token usage](docs/claude-tool-tokens.md) for the session sample and the output limits it informed. The [HTML summary](docs/claude-tool-tokens.html) charts the estimates.
 
 ### Repo check
 
