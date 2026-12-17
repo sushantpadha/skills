@@ -25,7 +25,7 @@ done
 
 # Every "`x` skill" named in agent docs and skills is installed. Skipped when nothing is installed, as in CI.
 installed=$( { ls skills ~/.agents/skills ~/.claude/skills 2>/dev/null
-  find ~/.claude/plugins/cache -name SKILL.md 2>/dev/null | xargs -r -n1 dirname | xargs -r -n1 basename; } | sort -u)
+  find ~/.claude/plugins/cache "${CODEX_HOME:-$HOME/.codex}/plugins/cache" -name SKILL.md 2>/dev/null | xargs -r -n1 dirname | xargs -r -n1 basename; } | sort -u)
 if [ -n "$(ls ~/.agents/skills 2>/dev/null)" ]; then
   for ref in $(grep -rhoP '`\K[a-z0-9:-]+(?=` skill)' agent-docs skills CLAUDE.md | sort -u); do
     grep -qx "${ref##*:}" <<<"$installed" || err "skill '$ref' is referenced but not installed"

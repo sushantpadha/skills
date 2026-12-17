@@ -23,10 +23,10 @@ Name parts to install only those. `install.sh mine` installs this repo and nothi
 | Part | What `install.sh` does |
 | --- | --- |
 | `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/` and `AGENTS.md` into `~/.codex/` (or `$CODEX_HOME`), and links each file in `hooks/` into `~/.claude/hooks/`. Also links `scripts/check.sh` as the git pre-commit hook. |
-| `matt` | Runs `claude plugin install mattpocock-skills@claude-plugins-official`. The plugin prefixes each skill with `mattpocock-skills:`, so it never clashes with a same-named skill. |
-| `pstack` | Runs `npx skills add cursor/plugins -g -a codex` for the skills in the [pstack](#pstack) table, which copies them into `~/.agents/skills/`. pstack lives in the `pstack/` folder of [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). |
+| `matt` | Installs Matt's native plugin in Claude Code and Codex if their CLIs are on PATH. |
+| `pstack` | Runs `npx skills add cursor/plugins -g -a codex -a claude-code` for the skills in the [pstack](#pstack) table, which installs them in `~/.agents/skills/` for both agents. pstack lives in the `pstack/` folder of [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). |
 
-pstack installs only the skills listed in its table below. Add a row and re-run the script to install another one. Update pstack with `npx skills update -g`. The Matt plugin installs the whole set; its table lists the skills I use. Update it from `/plugin`. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
+pstack installs only the skills listed in its table below. Add a row and re-run the script to install another one. Update pstack with `npx skills update -g`. The Matt plugins install the whole set. The table lists the skills I use. Each agent handles plugin updates. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
 
 A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice. Re-run the script after you move the folder or add a skill.
 
@@ -211,7 +211,7 @@ Some of my skills call others. Install these together:
 
 ## Matt Pocock's skills
 
-Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh matt` installs the whole set as a plugin. This table lists the skills I use. Skills shown with a `/` run only when I type them.
+Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh matt` installs the whole set as a native plugin in Claude Code and Codex. This table lists the skills I use. Skills shown with a `/` run only when I type them.
 
 | Skill | What it does |
 | --- | --- |

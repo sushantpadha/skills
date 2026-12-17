@@ -60,32 +60,36 @@ listed() {
 
 # Install the skills listed under a README heading with the skills CLI.
 # `npx skills update -g` updates them later.
-npx_add() { # npx_add LABEL OWNER/REPO AGENT HEADING
+npx_add() { # npx_add LABEL OWNER/REPO HEADING
   local names
-  names=$(listed "$4")
-  [ -n "$names" ] || { echo "$1: no skills found under '$4' in README.md" >&2; return 1; }
+  names=$(listed "$3")
+  [ -n "$names" ] || { echo "$1: no skills found under '$3' in README.md" >&2; return 1; }
   if ! command -v npx >/dev/null; then
     echo "$1: skipped, npx is not on PATH" >&2
     return
   fi
   # shellcheck disable=SC2086 # one -s argument per skill name
-  npx -y skills@latest add "$2" -g -y -a "$3" -s $names
+  npx -y skills@latest add "$2" -g -y -a codex -a claude-code -s $names
 }
 
-# Matt Pocock's skills, as a Claude Code plugin. The plugin prefixes each skill
-# with mattpocock-skills:, so it can't clash with a same-named skill.
+# Use native plugins for Matt's skills to keep their namespaces and updates.
 install_matt() {
-  if ! command -v claude >/dev/null; then
-    echo "matt: skipped, claude is not on PATH" >&2
-    return
+  if command -v claude >/dev/null; then
+    claude plugin install mattpocock-skills@claude-plugins-official
+  else
+    echo "matt: skipped Claude Code, claude is not on PATH" >&2
   fi
-  claude plugin install mattpocock-skills@claude-plugins-official
+  if command -v codex >/dev/null; then
+    codex plugin marketplace add mattpocock/skills
+    codex plugin add mattpocock-skills@mattpocock
+  else
+    echo "matt: skipped Codex, codex is not on PATH" >&2
+  fi
 }
 
-# pstack lives in cursor/plugins under pstack/. The codex agent's folder is
-# ~/.agents/skills, where pstack has always gone.
+# The skills CLI installs pstack in ~/.agents/skills for both agents.
 install_pstack() {
-  npx_add pstack cursor/plugins codex "## pstack"
+  npx_add pstack cursor/plugins "## pstack"
 }
 
 for p in $parts; do
