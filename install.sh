@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Install my skills, agent docs and hooks, plus the outside skill sets I use.
+# This installer targets Claude Code and Codex only.
 #   install.sh                  everything: mine, matt, pstack
 #   install.sh mine             only this repo
 #   install.sh matt pstack      only the named parts
@@ -7,7 +8,8 @@
 set -euo pipefail
 repo=$(cd "$(dirname "$0")" && pwd)
 parts=${*:-mine matt pstack}
-mkdir -p ~/.agents/skills ~/.claude/skills
+claude_dir=$(realpath -m -- "${CLAUDE_CONFIG_DIR:-$HOME/.claude}")
+mkdir -p ~/.agents/skills "$claude_dir/skills"
 
 link() { # link SRC DEST [BACKUP_DIR]: move a real file or folder at DEST aside, then link
   if [ -e "$2" ] && [ ! -L "$2" ]; then
@@ -26,20 +28,23 @@ install_mine() {
   for s in "$repo"/skills/*/; do
     n=$(basename "$s")
     link "${s%/}" ~/.agents/skills/"$n" "$skill_bak"
-    link ../../.agents/skills/"$n" ~/.claude/skills/"$n" "$skill_bak"
+    link "$HOME/.agents/skills/$n" "$claude_dir/skills/$n" "$skill_bak"
     echo "skill  $n"
   done
   for f in "$repo"/agent-docs/*; do
-    link "$f" ~/.claude/"$(basename "$f")"
+    link "$f" "$claude_dir/$(basename "$f")"
     echo "doc    $(basename "$f")"
   done
-  # Link hook files one by one, so runtime state and logs stay in ~/.claude/hooks.
+  mkdir -p "${CODEX_HOME:-$HOME/.codex}"
+  link "$repo/agent-docs/AGENTS.md" "${CODEX_HOME:-$HOME/.codex}/AGENTS.md"
+  echo "doc    Codex AGENTS.md"
+  # Link hook files one by one, so runtime state and logs stay in the Claude config directory.
   # _lib holds only code, so it is linked whole.
   ( cd "$repo/hooks"
     for f in $(find . -path ./_lib -prune -o -type f -print) ./_lib; do
       f=${f#./}
-      mkdir -p ~/.claude/hooks/"$(dirname "$f")"
-      link "$repo/hooks/$f" ~/.claude/hooks/"$f"
+      mkdir -p "$claude_dir/hooks/$(dirname "$f")"
+      link "$repo/hooks/$f" "$claude_dir/hooks/$f"
       echo "hook   $f"
     done )
   if [ -d "$repo/.git" ]; then
@@ -56,32 +61,40 @@ listed() {
 
 # Install the skills listed under a README heading with the skills CLI.
 # `npx skills update -g` updates them later.
-npx_add() { # npx_add LABEL OWNER/REPO AGENT HEADING
-  local names
-  names=$(listed "$4")
-  [ -n "$names" ] || { echo "$1: no skills found under '$4' in README.md" >&2; return 1; }
+npx_add() { # npx_add LABEL OWNER/REPO HEADING
+  local names n
+  names=$(listed "$3")
+  [ -n "$names" ] || { echo "$1: no skills found under '$3' in README.md" >&2; return 1; }
   if ! command -v npx >/dev/null; then
     echo "$1: skipped, npx is not on PATH" >&2
     return
   fi
   # shellcheck disable=SC2086 # one -s argument per skill name
-  npx -y skills@latest add "$2" -g -y -a "$3" -s $names
+  npx -y skills@latest add "$2" -g -y -a codex -s $names
+  for n in $names; do
+    [ -f "$HOME/.agents/skills/$n/SKILL.md" ] || { echo "$1: missing shared skill $n" >&2; return 1; }
+    link "$HOME/.agents/skills/$n" "$claude_dir/skills/$n" "$skill_bak"
+  done
 }
 
-# Matt Pocock's skills, as a Claude Code plugin. The plugin prefixes each skill
-# with mattpocock-skills:, so it can't clash with a same-named skill.
+# Use native plugins for Matt's skills to keep their namespaces and updates.
 install_matt() {
-  if ! command -v claude >/dev/null; then
-    echo "matt: skipped, claude is not on PATH" >&2
-    return
+  if command -v claude >/dev/null; then
+    claude plugin install mattpocock-skills@claude-plugins-official
+  else
+    echo "matt: skipped Claude Code, claude is not on PATH" >&2
   fi
-  claude plugin install mattpocock-skills@claude-plugins-official
+  if command -v codex >/dev/null; then
+    codex plugin marketplace add mattpocock/skills
+    codex plugin add mattpocock-skills@mattpocock
+  else
+    echo "matt: skipped Codex, codex is not on PATH" >&2
+  fi
 }
 
-# pstack lives in cursor/plugins under pstack/. The codex agent's folder is
-# ~/.agents/skills, where pstack has always gone.
+# Install pstack once in ~/.agents/skills, then link it for Claude Code.
 install_pstack() {
-  npx_add pstack cursor/plugins codex "## pstack"
+  npx_add pstack cursor/plugins "## pstack"
 }
 
 for p in $parts; do
@@ -90,3 +103,38 @@ for p in $parts; do
     *) echo "unknown part '$p'. Parts: mine, matt, pstack" >&2; exit 1 ;;
   esac
 done
+
+warn_installs() {
+  local shared="$HOME/.agents/skills" legacy="${CODEX_HOME:-$HOME/.codex}/skills"
+  local personal="$claude_dir/skills" dir path n
+  local -a warnings=()
+  for dir in "$shared" "$personal" "$legacy"; do
+    for path in "$dir"/*; do
+      if [ -L "$path" ] && [ ! -e "$path" ]; then
+        warnings+=("Broken skill link: $path")
+      fi
+    done
+  done
+  for path in "$legacy"/*/SKILL.md; do
+    [ -f "$path" ] || continue
+    n=$(basename "$(dirname "$path")")
+    if [ -f "$shared/$n/SKILL.md" ]; then
+      warnings+=("Possible duplicate Codex skill: $path and $shared/$n/SKILL.md")
+    else
+      warnings+=("Legacy Codex skill (review): $path")
+    fi
+  done
+  for path in "$shared"/*/SKILL.md; do
+    [ -f "$path" ] || continue
+    n=$(basename "$(dirname "$path")")
+    if [ -e "$personal/$n" ] && ! [ "$path" -ef "$personal/$n/SKILL.md" ]; then
+      warnings+=("Possible stale Claude skill: $personal/$n (differs from $shared/$n)")
+    fi
+  done
+  if (("${#warnings[@]}")); then
+    printf '\n=== INSTALL WARNINGS (review manually) ===\n' >&2
+    printf 'WARNING: %s\n' "${warnings[@]}" >&2
+  fi
+}
+
+warn_installs
