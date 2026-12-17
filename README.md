@@ -25,10 +25,10 @@ Name parts to install only those. `install.sh mine` installs this repo and nothi
 | Part | What `install.sh` does |
 | --- | --- |
 | `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/` and `AGENTS.md` into `~/.codex/` (or `$CODEX_HOME`), and links each file in `hooks/` into `~/.claude/hooks/`. Also links `scripts/check.sh` as the git pre-commit hook. |
-| `matt` | Installs Matt's native plugin in Claude Code and Codex if their CLIs are on PATH. |
+| `matt` | Installs Matt's native plugin in Claude Code, and the skills in the table below into `~/.agents/skills` for Codex. |
 | `pstack` | Runs `npx skills add cursor/plugins -g -a codex` for the skills in the [pstack](#pstack) table, which installs them in `~/.agents/skills/`. The installer links them into Claude Code's skills directory. pstack lives in the `pstack/` folder of [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). |
 
-pstack installs only the skills listed in its table below. Add a row and re-run the script to install another one. Update pstack with `npx skills update -g`. The Matt plugins install the whole set. The table lists the skills I use. Each agent handles plugin updates. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
+pstack installs only the skills listed in its table below. Add a row and re-run the script to install another one. Update pstack with `npx skills update -g`. The Claude Code plugin installs Matt's whole set. Codex gets only the listed skills. The table lists the skills I use. Each agent handles plugin updates. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
 
 A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice. Re-run the script after you move the folder or add a skill.
 
@@ -83,6 +83,10 @@ Matt's `/retro` and `/handoff` run only when I type them, so the nudges tell Cla
 - An agent doc or skill names a skill, as in "the `x` skill", that isn't installed. This part runs only on a machine with skills installed.
 
 Run it by hand with `scripts/check.sh`.
+
+[`scripts/agents_migrate.py`](scripts/agents_migrate.py) moves project instructions to `AGENTS.md`, links `CLAUDE.md` to it, and moves Claude memory to `.agents/memory/`. Use `scan` to list projects. To scan outside your home folder, list extra folders in `~/.agents/migration/roots.txt`, one per line. Use `apply` to preview changes and add `--go` to apply them.
+
+[`scripts/review_repos.py`](scripts/review_repos.py) checks the owner and visibility of each `origin` and flags memory Git would include in a public repo. Use `--all` for a summary or open the menu to stage and commit.
 
 ## Skill sets in use
 
@@ -152,7 +156,7 @@ Matt's loop makes this easy. Specs, tickets, ADRs and `GLOSSARY.md` hold the sta
 
 When the work isn't tracked in docs:
 
-- `/handoff` (Matt) writes a handoff doc to `/tmp` that names the skills the next session should load. Start a fresh session from it.
+- `/handoff` (Matt) writes a handoff doc to `.agents/memory/local/handoffs/` that names the skills the next session should load. Start a fresh session from it.
 - `/compact` (built-in) summarizes the conversation in place. It is cheaper than a handoff but loses detail.
 - `/clear` (built-in) starts over between unrelated tasks.
 - `show-me-your-work` (pstack) keeps a TSV decision log during unattended work, which a later session can read.
@@ -185,6 +189,7 @@ Neither skill knows this repo's conventions, so apply them by hand:
 - Set `disable-model-invocation: true` unless Claude should start the skill by itself.
 - Add a row to the [Mine](#mine) table, and to the install-together table if it calls another skill.
 - Re-run `install.sh mine` to link it.
+- Write the skill text with `writing-for-agents` and `unslop`, and the README row with `big-human-docs`.
 
 The [pre-commit check](#repo-check) fails the commit if any of the first three is missing.
 
@@ -234,7 +239,7 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh m
 | `/implement` | Builds from a spec or a set of tickets. |
 | `code-review` | Reviews changes against repo standards and the originating spec. |
 | `/retro` | Reviews a session and proposes fixes to the agent's setup. |
-| `/handoff` | Writes a handoff doc to `/tmp` so a fresh session can pick up the work. |
+| `/handoff` | Writes a handoff doc to `.agents/memory/local/handoffs/` so a fresh session can pick up the work. |
 | `codebase-design` | Gives shared vocabulary for deep modules and seams. |
 | `research` | Gathers findings from primary sources into a Markdown file. |
 | `prototype` | Builds a throwaway prototype to answer a design question. |

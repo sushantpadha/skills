@@ -1,3 +1,5 @@
+- At session start, read `~/.agents/memory/MEMORY.md`, then the project's `.agents/memory/MEMORY.md` and `.agents/memory/local/MEMORY.md` when present. Skip indexes already in context.
+
 When writing an agent doc (a skill, CLAUDE.md or AGENTS.md), follow the `writing-for-agents` skill for structure and apply `~/.agents/skills/unslop/SKILL.md` to the sentences, when available.
 
 When writing a human doc (README, guide, changelog, docstring, code comment), use the `big-human-docs` skill when available.
@@ -18,6 +20,9 @@ A project AGENTS.md or CLAUDE.md holds only project commands and pointers to doc
 - After a review, fix every finding unless I say otherwise.
 - When I say "keep working" after a stop, re-read the task list or plan and continue without asking.
 - Deploy only when I ask.
+- "c&p" means: run the pre-commit hooks, commit, run the pre-push checks, then push without asking, unless another rule says to confirm first. Report `git log -1 --oneline` and the push result.
+- Put private or machine-local agent memory in `.agents/memory/local/`, which each repo gitignores by name.
+- Write `/handoff` docs to `.agents/memory/local/handoffs/<date>-<slug>.md` in the repo, not `/tmp`.
 
 ## Verification
 
@@ -30,6 +35,7 @@ A project AGENTS.md or CLAUDE.md holds only project commands and pointers to doc
 ## Delegation
 
 - Before every subagent call, explicitly select the lowest-token-use model capable of the task whenever model selection is supported. Use lightweight models for mechanical work, mid-tier models for routine work, and stronger models only when I ask or the task needs them. Check the model argument before dispatch; do not silently inherit the parent model.
+- Claude Code to Codex model tiers: Haiku 5.5 medium = GPT-6.2 Sol low; Sonnet 5.5 medium = Sol low-medium; Sonnet 5.5 high = Sol medium; Opus 5.5 medium = Sol high; Opus 5.5 high = GPT-6.3 Astra medium-high; Fable 5.2 = Astra high-xhigh.
 - Ask each subagent for findings with file:line references, in 300 words or fewer.
 
 ## Shell IO

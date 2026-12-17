@@ -84,11 +84,18 @@ install_matt() {
   else
     echo "matt: skipped Claude Code, claude is not on PATH" >&2
   fi
-  if command -v codex >/dev/null; then
-    codex plugin marketplace add mattpocock/skills
-    codex plugin add mattpocock-skills@mattpocock
+  # Codex reads only Codex plugin manifests, and Matt's repo ships a Claude one.
+  # Install the listed skills with the skills CLI instead, into ~/.agents/skills.
+  local names
+  names=$(listed "## Matt Pocock's skills")
+  if ! command -v npx >/dev/null; then
+    echo "matt: skipped Codex, npx is not on PATH" >&2
+  elif [ -z "$names" ]; then
+    echo "matt: no skills found under '## Matt Pocock's skills' in README.md" >&2
+    return 1
   else
-    echo "matt: skipped Codex, codex is not on PATH" >&2
+    # shellcheck disable=SC2086 # one -s argument per skill name
+    npx -y skills@latest add mattpocock/skills -g -y -a codex -s $names
   fi
 }
 
