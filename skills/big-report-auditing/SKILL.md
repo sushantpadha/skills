@@ -18,8 +18,8 @@ Use the approved data, run records, implementation and cited sources. Confirm wi
 
 - Trace each main result and claimed check to its command or run record. Verify active options and skipped steps.
 - Trace guarantees to their preconditions and failure paths. Distinguish a refusal that leaves state recoverable from a failed rollback. Check operation order and whether a cost covers one call or a sequence.
-- Recompute comparison direction, denominator, units and aggregation from the underlying values. Check baseline pairing and qualify cross-run comparisons when other conditions changed. Inspect existing analysis commands before running them on saved data. Reuse one analysis per source group.
-- Compare adapted listings with the cited implementation's calls and omissions. Flag each unsupported causal claim where it appears, even if a later section calls it untested.
+- Recompute comparison direction, denominator, units and aggregation from the underlying values. Check baseline pairing and qualify cross-run comparisons when other conditions changed. Inspect existing analysis commands before running them on saved data. Reuse the analysis across claims that share inputs and a method.
+- Compare adapted listings with the cited implementation's calls and omissions. Flag unsupported statements of cause where they appear, even if a later section calls the cause untested. Allow proposed explanations labeled as such where they appear.
 
 Your baseline is the big-report-writing skill's `rules/` folder: `general.md`, plus the section files that match the report's headings, plus the Content and Style sections of `figures.md` when the report has figures. The appendix meets the same rules as the body. Cite rules by their ids, such as `E.4`: G is `general.md`, B `background.md`, D `design.md`, E `evaluation.md`, I `intro.md` and F `figures.md`.
 
@@ -48,7 +48,7 @@ A claim its citation does not support is tier 1. A citation that is irrelevant, 
 
 ## Steps
 
-1. Read the project doc, `PLAN.md` and any prior audit spec. For a full audit, read the report end to end. Label a review limited to changes as a change-only review and include affected claims and their dependencies.
+1. Read the project doc, `PLAN.md` and any prior audit spec. For a full audit, read the report end to end. For a change-only review, identify the prior version, then read the changed passages, affected claims and their dependencies. Name the scope in the verdict.
 2. Apply Scope and Citations, then collect concerns by tier. Recheck repairs against Check before clearing tiers 1 and 2. Reopen checks affected by later edits. Finish when every section, caption and appendix part in scope has been checked against the baseline rules, with evidence gaps recorded.
 3. Put them to the author as questions, tier 1 first and then tier 2. Give each one its quote and reason, and wait for answers. Done when every concern has the author's decision.
 4. Replace `<report>.audit.md` in the report folder. Put only author-approved fixes under the tiers. In Coverage, record the reviewed scope, verified claims with their evidence, author-attested claims and unchecked claims. Group claims that share evidence. Carry forward unresolved coverage, including author-attested and unchecked citations, until evidence resolves it. Retain checks for applied fixes in Coverage so later edits can reopen them.
@@ -56,7 +56,7 @@ A claim its citation does not support is tier 1. A citation that is irrelevant, 
 
 ## Spec template
 
-Check lists each affected location by stable label or heading and states the fact that must hold there after the fix. Include affected headings, captions and summaries. Accept equivalent wording. Use "none" when the fix has no dependent locations.
+Check lists each affected location by stable label or heading and states the fact that must hold there after the fix. Include the location under Where and any affected headings, captions and summaries. Accept equivalent wording.
 
 ```markdown
 # Audit: <report file>, <YYYY-MM-DD>

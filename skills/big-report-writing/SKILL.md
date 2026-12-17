@@ -67,25 +67,27 @@ Done when the output matches the spec and every rule in the Content and Style se
 
 ### Finalize
 
-1. Write the abstract and the conclusion last, from the finished sections.
-2. Confirm that no TODO marker remains.
-3. Run `<report folder>/report.sh` and the ASCII check, `grep -nP '[^\x00-\x7F]' FILE`.
+1. Read any audit or feedback spec. Write the abstract and the conclusion last, from the finished sections.
+2. Reopen checks affected by later edits, including checks saved in Coverage. Use step 2 of Apply spec to verify them.
+3. Confirm that no TODO marker remains.
 4. Check that every number in the text matches its table or figure.
-5. Check that the abstract, the contributions and the conclusion state the same results. Reopen checks affected by later edits, including checks saved in Coverage. Use step 2 of Apply spec to verify them before finalizing.
+5. Check that the abstract, the contributions and the conclusion state the same results.
 6. Check that every abbreviation is spelled out at its first use, and that no author comment or comment macro remains.
 7. Check that every appendix section has prose beside its tables and plots.
-8. For LaTeX, offer a visual pass over the compiled PDF. It checks the layout rules in `figures.md`, widow lines at a page top, and paragraphs whose last line holds 1 to 3 words. Run it only when the author agrees.
+8. Run `<report folder>/report.sh` and the ASCII check, `grep -nP '[^\x00-\x7F]' FILE`.
+9. For LaTeX, offer a visual pass over the compiled PDF. It checks the layout rules in `figures.md`, widow lines at a page top, and paragraphs whose last line holds 1 to 3 words. Run it only when the author agrees.
 
 Done when the report builds and every check passes.
 
 ### Apply spec
 
 1. Read `<report>.audit.md` or `<report>.feedback.md`. Apply the findings the author kept under the tiers. Keep Coverage as the audit record.
-2. After each fix, search for the old value or claim and its variants. Revisit every Check location and any matches elsewhere. Verify the expected fact and fix disagreements. Recompute comparisons whose wording changed using the stated starting value as the denominator for percent change. Repeat affected checks after later edits.
+2. After each fix, search for the old value or claim and its variants. Revisit every Check location and any matches elsewhere. Verify the expected fact and fix disagreements. For older specs, derive missing expected facts from the agreed fix. Recompute comparisons whose wording changed using the stated starting value as the denominator for percent change. Repeat affected checks after later edits.
 3. Apply tier 1, then tier 2. Then tell the author: "Run `/big-report-auditing` again to recheck the repairs. Ask for a full audit if you want a full verdict."
 4. Apply tier 3 only once a spec has no tier 1 or tier 2 findings, so a rewrite does not undo small fixes.
+5. Save each passed Check with its locations and expected facts in Coverage. Create Coverage if it is missing.
 
-Done when every finding in the requested tiers is applied and its checks pass. Preserve checks for applied fixes in Coverage for later sessions.
+Done when every finding in the requested tiers is applied and its checks pass and are recorded in Coverage.
 
 ## Saving
 
