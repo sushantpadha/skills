@@ -208,6 +208,14 @@ Some of my skills call others. Install these together:
 | `big-report-retro` | `big-report-setup` |
 | `big-meta-retro` | `big-human-docs`, `unslop` |
 
+## Project skills
+
+These skills belong to one project and live in its `.claude/skills/`. `install.sh` doesn't link them, and they don't take the `big-` prefix.
+
+| Skill | Project | What it does |
+| --- | --- | --- |
+| `/release-pages` | crazyspotify | After a release, sorts each changelog entry into Shot, Line, Fix, Dev or Log and stops for my approval. Then it renders VHS screenshots, edits `docs/index.html` and `docs/changelog.html`, and commits for me to publish with `scripts/ship.sh --docs`. |
+
 ## Matt Pocock's skills
 
 Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh matt` installs the whole set as a plugin. This table lists the skills I use. Skills shown with a `/` run only when I type them.
