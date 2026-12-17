@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/sushantpadha/skills)](https://skills.sh/sushantpadha/skills)
 
-My agent skills, the global docs and hooks I give every coding agent, and a record of which outside skill sets I use. Everything is plain [Agent Skills](https://agentskills.io): a folder per skill with a `SKILL.md`.
+My agent skills, the global docs I give Claude Code and Codex, Claude Code hooks, and a record of which outside skill sets I use. Everything is plain [Agent Skills](https://agentskills.io): a folder per skill with a `SKILL.md`.
 
 ## Install
 
@@ -22,7 +22,7 @@ Name parts to install only those. `install.sh mine` installs this repo and nothi
 
 | Part | What `install.sh` does |
 | --- | --- |
-| `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/`, and links each file in `hooks/` into `~/.claude/hooks/`. Also links `scripts/check.sh` as the git pre-commit hook. |
+| `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/` and `AGENTS.md` into `~/.codex/` (or `$CODEX_HOME`), and links each file in `hooks/` into `~/.claude/hooks/`. Also links `scripts/check.sh` as the git pre-commit hook. |
 | `matt` | Runs `claude plugin install mattpocock-skills@claude-plugins-official`. The plugin prefixes each skill with `mattpocock-skills:`, so it never clashes with a same-named skill. |
 | `pstack` | Runs `npx skills add cursor/plugins -g -a codex` for the skills in the [pstack](#pstack) table, which copies them into `~/.agents/skills/`. pstack lives in the `pstack/` folder of [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). |
 
@@ -34,11 +34,12 @@ A real file in the way is renamed to `<name>.bak`. A real skill folder in the wa
 
 ### Agent docs
 
-In [`agent-docs/`](agent-docs). They are the same for every agent.
+In [`agent-docs/`](agent-docs). Claude Code imports the shared instructions through `CLAUDE.md`. Codex reads `AGENTS.md` directly.
 
 | File | What it is |
 | --- | --- |
-| [`CLAUDE.md`](agent-docs/CLAUDE.md) | Global instructions: short prose, minimal diffs, cheap checks, and Haiku or Sonnet for most subagents. Requires `writing-for-agents` and `unslop` for agent docs. |
+| [`AGENTS.md`](agent-docs/AGENTS.md) | Shared global instructions: short prose, minimal diffs, cheap checks, and cost-efficient delegation. |
+| [`CLAUDE.md`](agent-docs/CLAUDE.md) | Imports `AGENTS.md` and sets Claude-specific subagent models. |
 | [`statusline.sh`](agent-docs/statusline.sh) | Status line with model name, effort level and context window use. Writes the context use to `/tmp/cc-nudge/` for `session-nudge.sh`. |
 | [`obsidian-edit.sh`](agent-docs/obsidian-edit.sh) | `$VISUAL` wrapper, so `Ctrl+G` edits the prompt in Obsidian. It copies the prompt into the vault, opens it, and waits for Enter in the terminal. I set `VISUAL` in the `env` block of `settings.json` by hand. |
 
@@ -63,7 +64,7 @@ Matt's `/retro` and `/handoff` run only when I type them, so the nudges tell Cla
 
 ### Other setup
 
-- [RTK](https://github.com/rtk-ai/rtk) 0.49 is installed hook-only, with `rtk init -g --hook-only`. Its `PreToolUse` hook, `rtk hook claude`, rewrites Bash commands to versions with shorter output. We skip `RTK.md`, because it adds about 400 tokens to every session. One line in the global `CLAUDE.md` tells Claude to type the `rtk` prefix itself, because in auto mode a command the hook rewrites goes back for a second review.
+- [RTK](https://github.com/rtk-ai/rtk) 0.49 is installed hook-only, with `rtk init -g --hook-only`. Its `PreToolUse` hook, `rtk hook claude`, rewrites Bash commands to versions with shorter output. We skip `RTK.md`, because it adds about 400 tokens to every session. The shared `AGENTS.md` tells both agents to type the `rtk` prefix when RTK is installed. In Claude's auto mode, a command the hook rewrites goes back for a second review. Codex also supports RTK. Its hook setup stays manual, since `rtk init -g --codex` can modify the linked `AGENTS.md`.
 - claude.ai connectors are off in Claude Code, with `ENABLE_CLAUDEAI_MCP_SERVERS=false` in `settings.json`. They added about 5k tokens to every session and most went unused. I add MCP servers back per project with `claude mcp add`.
 
 ### Repo check
@@ -133,7 +134,7 @@ Run `/big-report-setup` once per project, write with `/big-report-writing`, and 
 ### Writing
 
 - Human docs, such as READMEs, guides and comments, use `big-human-docs`. Claude starts it by itself.
-- Agent docs, such as skills, `CLAUDE.md` and `AGENTS.md`, use Matt's `writing-for-agents` for structure and pstack's `unslop` for sentences. The global `CLAUDE.md` requires both.
+- Agent docs, such as skills, `CLAUDE.md` and `AGENTS.md`, use Matt's `writing-for-agents` for structure and pstack's `unslop` for sentences. The global `AGENTS.md` calls for both when available.
 
 ### Review and debugging
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Install my skills, agent docs and hooks, plus the outside skill sets I use.
+# This installer targets Claude Code and Codex only.
 #   install.sh                  everything: mine, matt, pstack
 #   install.sh mine             only this repo
 #   install.sh matt pstack      only the named parts
@@ -33,6 +34,9 @@ install_mine() {
     link "$f" ~/.claude/"$(basename "$f")"
     echo "doc    $(basename "$f")"
   done
+  mkdir -p "${CODEX_HOME:-$HOME/.codex}"
+  link "$repo/agent-docs/AGENTS.md" "${CODEX_HOME:-$HOME/.codex}/AGENTS.md"
+  echo "doc    Codex AGENTS.md"
   # Link hook files one by one, so runtime state and logs stay in ~/.claude/hooks.
   # _lib holds only code, so it is linked whole.
   ( cd "$repo/hooks"

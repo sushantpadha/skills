@@ -4,7 +4,7 @@ This repo stores my agent skills, forks of other skills, global agent docs and C
 
 - Put each skill I write in `skills/<name>/SKILL.md`. Name it with a `big-` prefix, so it is never confused with an installed skill.
 - Set `disable-model-invocation: true` on a new skill unless it should start by itself.
-- Put global agent docs in `agent-docs/`. `install.sh` links them into `~/.claude/`.
+- Put global agent docs in `agent-docs/`. `install.sh` links them into `~/.claude/` and links the shared `AGENTS.md` into Codex's home.
 - Put Claude Code hook code in `hooks/`. `install.sh` links each file into `~/.claude/hooks/`, so runtime state stays out of the repo. Register the hook in `~/.claude/settings.json` by hand.
 - Add a README row for every new skill, agent doc or hook. When the list of outside skills changes, update its "Last updated" date.
 - Write agent docs (skills, `CLAUDE.md`, `AGENTS.md`) with the `writing-for-agents` skill for structure and `~/.agents/skills/unslop/SKILL.md` for sentences.
