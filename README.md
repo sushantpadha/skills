@@ -32,6 +32,8 @@ pstack installs only the skills listed in its table below. Add a row and re-run 
 
 A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice. Re-run the script after you move the folder or add a skill.
 
+At the end, the installer warns about broken global skill links, legacy Codex skills, and conflicting standalone Claude copies. Review them by hand; warnings do not fail the install. It does not scan project skills or plugin caches.
+
 ## Setup
 
 ### Agent docs

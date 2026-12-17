@@ -103,3 +103,38 @@ for p in $parts; do
     *) echo "unknown part '$p'. Parts: mine, matt, pstack" >&2; exit 1 ;;
   esac
 done
+
+warn_installs() {
+  local shared="$HOME/.agents/skills" legacy="${CODEX_HOME:-$HOME/.codex}/skills"
+  local personal="$claude_dir/skills" dir path n
+  local -a warnings=()
+  for dir in "$shared" "$personal" "$legacy"; do
+    for path in "$dir"/*; do
+      if [ -L "$path" ] && [ ! -e "$path" ]; then
+        warnings+=("Broken skill link: $path")
+      fi
+    done
+  done
+  for path in "$legacy"/*/SKILL.md; do
+    [ -f "$path" ] || continue
+    n=$(basename "$(dirname "$path")")
+    if [ -f "$shared/$n/SKILL.md" ]; then
+      warnings+=("Possible duplicate Codex skill: $path and $shared/$n/SKILL.md")
+    else
+      warnings+=("Legacy Codex skill (review): $path")
+    fi
+  done
+  for path in "$shared"/*/SKILL.md; do
+    [ -f "$path" ] || continue
+    n=$(basename "$(dirname "$path")")
+    if [ -e "$personal/$n" ] && ! [ "$path" -ef "$personal/$n/SKILL.md" ]; then
+      warnings+=("Possible stale Claude skill: $personal/$n (differs from $shared/$n)")
+    fi
+  done
+  if (("${#warnings[@]}")); then
+    printf '\n=== INSTALL WARNINGS (review manually) ===\n' >&2
+    printf 'WARNING: %s\n' "${warnings[@]}" >&2
+  fi
+}
+
+warn_installs
