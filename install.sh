@@ -86,6 +86,11 @@ install_matt() {
   fi
   # Codex reads only Codex plugin manifests, and Matt's repo ships a Claude one.
   # Install the listed skills with the skills CLI instead, into ~/.agents/skills.
+  # Drop the Codex plugin from older runs, so Codex lists one copy of each skill.
+  if command -v codex >/dev/null; then
+    codex plugin remove mattpocock-skills@mattpocock >/dev/null 2>&1 || true
+    codex plugin marketplace remove mattpocock >/dev/null 2>&1 || true
+  fi
   local names
   names=$(listed "## Matt Pocock's skills")
   if ! command -v npx >/dev/null; then
