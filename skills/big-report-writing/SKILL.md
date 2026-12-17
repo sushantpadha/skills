@@ -29,8 +29,9 @@ The rules are in the `rules/` folder of this skill. Read `general.md` every time
 1. Use the format and template files recorded in the project doc. For LaTeX, include the copied preamble and style files.
 2. Take the sections from the outline in the project doc. If it has none, use Abstract, Introduction, Background, Design, Implementation, Evaluation, Limitations and Conclusion. Title the sections under G.15.
 3. Fill sections from any notes the author gave, using paraphrase mode. Give every other section a TODO marker that says what belongs there.
+4. After creating the main file, run `report.sh` once. Use the [build check](../big-report-setup/SKILL.md#build-check) for filtered output and pending status.
 
-Done when every section holds content or a TODO marker.
+Done when every section holds content or a TODO marker and the build succeeds. Report any build failure.
 
 ### Paraphrase
 
@@ -44,13 +45,13 @@ Done when every paragraph has been checked against every rule.
 1. Before drafting, ask the author about each term G.17 flags.
 2. Write the section under E.1 to E.8.
 
-Done when E.6 holds.
+Done when each evaluation question has an answer or a marked gap and each answer agrees with the run conditions and evidence.
 
 ### Feedback
 
 1. For each comment, find where it applies and draft a minimal fix that edits only the sentences the comment concerns.
 2. Sort the fixes into tiers 1, 2 and 3, using the tier definitions in the big-report-auditing skill.
-3. For each fix, list the other places that must still agree with it, such as the abstract, the contributions, captions and the conclusion.
+3. For each fix, fill Check as defined by the [audit spec template](../big-report-auditing/SKILL.md#spec-template).
 4. Write `<report>.feedback.md` in the report folder, in the audit spec format. Locate each fix by its LaTeX label or heading, because those survive renumbering.
 
 Done when every comment has a finding in the spec or a stated reason for dropping it.
@@ -70,7 +71,7 @@ Done when the output matches the spec and every rule in the Content and Style se
 2. Confirm that no TODO marker remains.
 3. Run `<report folder>/report.sh` and the ASCII check, `grep -nP '[^\x00-\x7F]' FILE`.
 4. Check that every number in the text matches its table or figure.
-5. Check that the abstract, the contributions and the conclusion state the same results.
+5. Check that the abstract, the contributions and the conclusion state the same results. Reopen checks affected by later edits, including checks saved in Coverage. Use step 2 of Apply spec to verify them before finalizing.
 6. Check that every abbreviation is spelled out at its first use, and that no author comment or comment macro remains.
 7. Check that every appendix section has prose beside its tables and plots.
 8. For LaTeX, offer a visual pass over the compiled PDF. It checks the layout rules in `figures.md`, widow lines at a page top, and paragraphs whose last line holds 1 to 3 words. Run it only when the author agrees.
@@ -79,12 +80,12 @@ Done when the report builds and every check passes.
 
 ### Apply spec
 
-1. Read `<report>.audit.md` or `<report>.feedback.md`. Each finding still in it is approved, because the author deletes the ones to skip.
-2. For each finding, apply the fix, then check every place listed under Check and fix what no longer agrees.
-3. Apply tier 1, then tier 2. Then tell the author: "Run `/big-report-auditing` again, and repeat until tiers 1 and 2 are empty."
+1. Read `<report>.audit.md` or `<report>.feedback.md`. Apply the findings the author kept under the tiers. Keep Coverage as the audit record.
+2. After each fix, search for the old value or claim and its variants. Revisit every Check location and any matches elsewhere. Verify the expected fact and fix disagreements. Recompute comparisons whose wording changed using the stated starting value as the denominator for percent change. Repeat affected checks after later edits.
+3. Apply tier 1, then tier 2. Then tell the author: "Run `/big-report-auditing` again to recheck the repairs. Ask for a full audit if you want a full verdict."
 4. Apply tier 3 only once a spec has no tier 1 or tier 2 findings, so a rewrite does not undo small fixes.
 
-Done when every tier 1 and tier 2 finding is applied, or every tier 3 finding when those are the only ones left.
+Done when every finding in the requested tiers is applied and its checks pass. Preserve checks for applied fixes in Coverage for later sessions.
 
 ## Saving
 

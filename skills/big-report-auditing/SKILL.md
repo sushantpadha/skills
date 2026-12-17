@@ -14,7 +14,12 @@ Read `docs/agents/big-report.md`. If it does not exist, reply "Run `/big-report-
 
 ## Scope
 
-Open only the included data the report's numbers come from, and the cited sources. The audit judges the report as written. Experiments and outside research belong to the author.
+Use the approved data, run records, implementation and cited sources. Confirm with the author that sources added after setup are in scope before opening them. Flag evidence gaps outside the approved scope. Leave new experiments and outside research to the author.
+
+- Trace each main result and claimed check to its command or run record. Verify active options and skipped steps.
+- Trace guarantees to their preconditions and failure paths. Distinguish a refusal that leaves state recoverable from a failed rollback. Check operation order and whether a cost covers one call or a sequence.
+- Recompute comparison direction, denominator, units and aggregation from the underlying values. Check baseline pairing and qualify cross-run comparisons when other conditions changed. Inspect existing analysis commands before running them on saved data. Reuse one analysis per source group.
+- Compare adapted listings with the cited implementation's calls and omissions. Flag each unsupported causal claim where it appears, even if a later section calls it untested.
 
 Your baseline is the big-report-writing skill's `rules/` folder: `general.md`, plus the section files that match the report's headings, plus the Content and Style sections of `figures.md` when the report has figures. The appendix meets the same rules as the body. Cite rules by their ids, such as `E.4`: G is `general.md`, B `background.md`, D `design.md`, E `evaluation.md`, I `intro.md` and F `figures.md`.
 
@@ -26,7 +31,7 @@ If this session wrote the draft, suggest once that the audit run in a fresh sess
 - **Tier 2, alignment.** The content is good but sits in the wrong place. Examples: a result placed under a claim it does not support, a section order that breaks the flow of ideas, a figure that shows something different from what the text says, a claim that depends on a missing explanation, definition or limitation, a term used before its definition, or an abstract, contributions and conclusion that state different results.
 - **Tier 3, small.** Everything else in the baseline rules and unslop: sentences, terms, numbers and titles. Report these only when the author asks.
 
-A tier 1 or tier 2 concern needs a quoted passage and a concrete reason. When nothing meets that bar, say that tiers 1 and 2 are clean. Taste and "could also add X" fall below that bar.
+A tier 1 or tier 2 concern needs a quoted passage and a concrete reason. Scope any clean verdict to completed checks. Taste and "could also add X" fall below that bar.
 
 ## Citations
 
@@ -43,13 +48,15 @@ A claim its citation does not support is tier 1. A citation that is irrelevant, 
 
 ## Steps
 
-1. Read the report end to end, then the project doc, `PLAN.md` in the report folder, and the included data the report's numbers come from.
-2. Check the citations, then collect concerns by tier. Done when every section, caption and appendix part has been read against the baseline rules.
+1. Read the project doc, `PLAN.md` and any prior audit spec. For a full audit, read the report end to end. Label a review limited to changes as a change-only review and include affected claims and their dependencies.
+2. Apply Scope and Citations, then collect concerns by tier. Recheck repairs against Check before clearing tiers 1 and 2. Reopen checks affected by later edits. Finish when every section, caption and appendix part in scope has been checked against the baseline rules, with evidence gaps recorded.
 3. Put them to the author as questions, tier 1 first and then tier 2. Give each one its quote and reason, and wait for answers. Done when every concern has the author's decision.
-4. Write `<report>.audit.md` in the report folder, replacing any older one. Include only the findings the author agreed to.
-5. Reply with the count per tier, the spec path, and "Apply it with `/big-report-writing` in apply spec mode. Delete a finding to skip it."
+4. Replace `<report>.audit.md` in the report folder. Put only author-approved fixes under the tiers. In Coverage, record the reviewed scope, verified claims with their evidence, author-attested claims and unchecked claims. Group claims that share evidence. Carry forward unresolved coverage, including author-attested and unchecked citations, until evidence resolves it. Retain checks for applied fixes in Coverage so later edits can reopen them.
+5. Reply with the scoped verdict, coverage gaps, count per tier, spec path, and "Apply it with `/big-report-writing` in apply spec mode. Delete a finding to skip it."
 
 ## Spec template
+
+Check lists each affected location by stable label or heading and states the fact that must hold there after the fix. Include affected headings, captions and summaries. Accept equivalent wording. Use "none" when the fix has no dependent locations.
 
 ```markdown
 # Audit: <report file>, <YYYY-MM-DD>
@@ -62,9 +69,13 @@ A claim its citation does not support is tier 1. A citation that is irrelevant, 
 - Quote: "<text>"
 - Reason: <rule id or argument>
 - Fix: <agreed fix>
-- Check: <other places that must still agree, or "none">
+- Check: <stable location and expected fact for each check>
 
 ## Tier 2: alignment
 
 ## Tier 3: small
+
+## Coverage
+
+<scope, verified claims and evidence, author-attested claims, unchecked claims, and checks for applied fixes>
 ```

@@ -10,7 +10,7 @@ Write `docs/agents/big-report.md`. The other big-report skills stop when it is m
 
 ## Steps
 
-1. If `docs/agents/big-report.md` exists, show it, ask what to change, apply the changes, and stop.
+1. If `docs/agents/big-report.md` exists, show it, ask what to change, apply the changes, and go to the build check.
 2. Ask these questions together, in one message:
    - What is the core idea or claim of the report, in one sentence?
    - Who is it for, and where is it going, such as a course, a paper or a team? Is there a rubric, a list of required sections or a length limit?
@@ -42,7 +42,13 @@ Write `docs/agents/big-report.md`. The other big-report skills stop when it is m
    - `.gitignore` with the line `.scratch/`.
 9. Add this line to the project's agent instructions file (`CLAUDE.md`, `AGENTS.md` or equivalent), creating `CLAUDE.md` if none exists: "- Report writing: project details for the big-report skills live in `docs/agents/big-report.md`."
 
-Done when the doc exists with every field filled or marked TODO, `report.sh` runs, `PLAN.md` lists every section, and the agent instructions file holds the pointer.
+### Build check
+
+Check that `report.sh` is executable. If the recorded main file exists, run the script and report any failure. If you filter its output through a pipeline, enable `pipefail` in Bash first.
+
+If the main file is missing, record `Build status: pending until Template creates the main file` next to the build command in the project doc and mention it when replying. Clear the pending status after a successful build.
+
+Done when the doc exists with every field filled or marked TODO, `PLAN.md` lists every section, the agent instructions file holds the pointer, and the executable build script either succeeds or has a recorded pending status because the main file is missing.
 
 ## Template
 
