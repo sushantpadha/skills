@@ -87,7 +87,7 @@ Run `/setup-matt-pocock-skills` once if the repo needs Matt's tracker and doc la
 | One coding session | Matt's `/retro` | It proposes setup fixes. I pick which ones to make. |
 | One report session | `/big-report-retro` | I approve edits to the project guide and plan. I make shared skill changes myself. |
 | One project | `/big-maintenance-skill` | It scans the project and files one issue. The next agent asks before starting maintenance. |
-| Global setup | `/big-meta-retro` | It reviews Claude conversations since the last run, or the last 14 days on the first run. I run `/insights` and `/skill-doctor` when prompted, then pick which changes to apply. |
+| Global setup | `/big-meta-retro` | It reviews recent Claude Code and Codex sessions and any other available agent transcripts. I pick which changes to apply. |
 
 For token use alone, run `npx ccusage@latest daily` or `npx ccusage@latest weekly`. For tool output costs, see [Claude Code tool token usage](docs/claude-tool-tokens.md).
 
@@ -210,7 +210,7 @@ In [`skills/`](skills). Every skill I write starts with `big-`, and runs only wh
 | [`big-report-writing`](skills/big-report-writing/SKILL.md) | Writes a report in seven modes: template, paraphrase, evaluation section, figures, feedback, finalize and apply a spec. |
 | [`big-report-auditing`](skills/big-report-auditing/SKILL.md) | Reads a report as a co-researcher, raises concerns as questions, checks citations and writes `<report>.audit.md`. |
 | [`big-report-retro`](skills/big-report-retro/SKILL.md) | Compares a finished session with `docs/agents/big-report.md` and proposes updates. |
-| [`big-meta-retro`](skills/big-meta-retro/SKILL.md) | Reads Claude conversations since the last run and proposes changes to my global config, skills, plugins, MCP servers and hooks. |
+| [`big-meta-retro`](skills/big-meta-retro/SKILL.md) | Reviews coding agent sessions and proposes shared and harness-specific setup changes. |
 
 Some of my skills call others. Install these together:
 
