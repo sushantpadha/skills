@@ -15,7 +15,7 @@ A project AGENTS.md or CLAUDE.md holds only project commands and pointers to doc
 
 - Make the minimal diff: the asked change, in the asked file or section. Name a wider fix in one line and wait for my answer.
 - When I ask a question, answer it and stop. Start editing after I say go.
-- Move files to a trash directory in place of deleting them.
+- Move files to system Trash in place of deleting them.
 - When I say commit or push, finish it and report `git log -1 --oneline` and the push result.
 - After a review, fix every finding unless I say otherwise.
 - When I say "keep working" after a stop, re-read the task list or plan and continue without asking.
