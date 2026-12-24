@@ -2,7 +2,103 @@
 
 [![skills.sh](https://skills.sh/b/sushantpadha/skills)](https://skills.sh/sushantpadha/skills)
 
-My agent skills, the global docs I give Claude Code and Codex, Claude Code hooks, and a record of which outside skill sets I use. Everything is plain [Agent Skills](https://agentskills.io): a folder per skill with a `SKILL.md`.
+My agent skills, the global docs I give Claude Code and Codex, Claude Code hooks, and a record of which outside skill sets I use. Each [Agent Skill](https://agentskills.io) has its own folder with a `SKILL.md`.
+
+[Workflows](#workflows) | [Install](#install) | [Setup](#setup) | [Skill sets in use](#skill-sets-in-use)
+
+## Workflows
+
+For a small change, I give the agent the target, what to leave alone and one way to check the result. If I'm resuming work, I point it at the ticket or handoff first.
+
+| What I'm doing | Where I start |
+| --- | --- |
+| Understanding a repo | `how` for the code, `why` for the decisions, `teach` for both. |
+| Planning a change | `grilling` for open questions, `prototype` to try an idea. Use [Matt's loop](#matts-iteration-loop) when the work needs a spec or tickets. |
+| Fixing a bug | `diagnosing-bugs` to reproduce and isolate it. Use `tdd` when a cheap test can catch it. |
+| Checking a change | [Review the diff](#review-and-debugging), then run the cheapest check that proves the fix. |
+| Publishing a change | I type `c&p` to run hooks, commit, run pre-push checks and push. Use `pr` to draft a PR body. |
+| Writing | [Human and agent docs](#writing) or the [report workflow](#reports). |
+| Switching sessions | [Resume from a ticket or write a handoff](#compaction-and-handoff). |
+| Fixing the way I work | [Review a session, a report, a project or my global setup](#meta-workflow). |
+
+I use Claude Code command names below. In Codex I ask for the installed skill by name. A nudge is a reminder to run a skill.
+
+### Models and effort
+
+My Claude Code default is Opus at medium effort. I use Sonnet at medium for routine edits, Opus for planning and review, and high or xhigh for hard debugging. [My delegation rules](agent-docs/CLAUDE.md) use Haiku for mechanical work and Sonnet for routine tasks.
+
+For a multi-file change that skips `/to-spec`, I start in plan mode (Shift+Tab).
+
+### Prompting
+
+These come from Anthropic's prompting pages for Opus 5.5 and Sonnet 5.5, and from a review of my last 80 prompts:
+
+- Change the effort level to change how much Claude thinks. "Think carefully" and "think less" lines don't work reliably.
+- Name the exact thing to avoid, as in "don't add tests". Write "Use X when..." in place of "CRITICAL: you MUST use X".
+- Give a deliverable and the freedom to decide. "Build the whole mini-games on your own" worked well.
+- Name the target when resuming. "Keep working on ticket 12" beats "keep working".
+- Number the asks when one prompt holds several.
+- Sonnet 5.5 at low or medium effort may skip checks, and it adds tests and docs nobody asked for. At xhigh it starts its own review subagents.
+- Opus 5.5 can stop early on long unattended runs. Give it a checklist.
+
+### Matt's iteration loop
+
+Run `/setup-matt-pocock-skills` once if the repo needs Matt's tracker and doc layout. If I already have a spec or tickets, I start there.
+
+1. Use `grilling` to find gaps in the plan. `domain-modeling` records terms in `GLOSSARY.md` and decisions in ADRs.
+2. Type `/to-spec` to publish the spec on the issue tracker.
+3. Type `/to-tickets` to split the work and record which tickets block others.
+4. Give `/implement` the spec or ticket numbers.
+5. Ask for Matt's `code-review` against the spec and repo standards.
+6. If the setup got in the way, type `/retro` before leaving the session.
+
+### Reports
+
+1. Run `/big-report-setup` once to write the project guide in `docs/agents/big-report.md`.
+2. Use [`/big-report-writing`](skills/big-report-writing/SKILL.md) to draft or revise a section. Feedback mode turns reviewer comments into `<report>.feedback.md`.
+3. Run `/big-report-auditing` and choose which findings to keep in `<report>.audit.md`.
+4. Run `/big-report-writing` in apply spec mode with the audit or feedback file. Recheck repairs with `/big-report-auditing` until tiers 1 and 2 are clear. Ask for a full audit for a verdict on the whole report.
+5. End with `/big-report-retro` to carry author decisions into the project guide and reconcile `PLAN.md`.
+
+### Writing
+
+- Human docs, such as READMEs, guides and comments, use `big-human-docs`. Claude starts it by itself.
+- Agent docs, such as skills, `CLAUDE.md` and `AGENTS.md`, use Matt's `writing-for-agents` for structure and pstack's `unslop` for sentences. The global `AGENTS.md` calls for both when available.
+
+### Review and debugging
+
+- `/code-review` (built-in) finds bugs in a diff or PR. `/security-review` covers security.
+- `diagnosing-bugs` (Matt) runs a diagnosis loop for hard bugs and regressions.
+- `interrogate` and `blast-radius` (pstack) run an adversarial review and find what a change could break elsewhere.
+
+### Compaction and handoff
+
+- **The work is on a ticket.** Start a fresh session with the ticket number, spec and any decisions the next agent needs.
+- **The chat holds decisions.** Type `/handoff` with the next task. [My global instructions](agent-docs/AGENTS.md) put the file in `.agents/memory/local/handoffs/<date>-<slug>.md`. Give the next session that path.
+- **I'm staying in Claude Code.** Use `/compact` to summarize the same task in place or `/clear` to start an unrelated task.
+- **I'm leaving the agent to work unattended.** Use `show-me-your-work` to keep a TSV decision log.
+
+[Claude's hooks](#hooks) suggest `/handoff` at 60% context use and after compaction.
+
+### Meta workflow
+
+| Scope | What I run | What happens next |
+| --- | --- | --- |
+| One coding session | Matt's `/retro` | It proposes setup fixes. I pick which ones to make. |
+| One report session | `/big-report-retro` | I approve edits to the project guide and plan. I make shared skill changes myself. |
+| One project | `/big-maintenance-skill` | It scans the project and files one issue. The next agent asks before starting maintenance. |
+| Global setup | `/big-meta-retro` | It reviews Claude conversations since the last run, or the last 14 days on the first run. I run `/insights` and `/skill-doctor` when prompted, then pick which changes to apply. |
+
+For token use alone, run `npx ccusage@latest daily` or `npx ccusage@latest weekly`. For tool output costs, see [Claude Code tool token usage](docs/claude-tool-tokens.md).
+
+### Creating and editing skills
+
+Run `skill-creator` in the session whose workflow I want to keep. It can also revise an existing skill. I follow [this repo's conventions](AGENTS.md) for both.
+
+1. Put the skill in `skills/big-<name>/SKILL.md`. Set `disable-model-invocation: true` unless the agent should start it by itself.
+2. Use `writing-for-agents` for structure and `unslop` for sentences.
+3. Use `big-human-docs` to add a [Mine](#mine) row and list any skills to install with it.
+4. Run [`scripts/check.sh`](#repo-check), then `./install.sh mine` to link new skills.
 
 ## Install
 
@@ -102,99 +198,6 @@ Last updated: 2026-12-14.
 | [Claude built-ins](#claude-built-ins) | 8 | Review, scheduling, config and skill creation. |
 | [Other plugins](#other-plugins) | 2 | Minimal code and UI design. Both disabled. |
 
-## Workflows
-
-Each workflow below lists the few skills I reach for. The per-set sections after it describe every skill in one line.
-
-### Models and effort
-
-The default is Opus at medium effort, set in `settings.json`. Use Sonnet 5.5 at medium for routine edits, Opus for planning and review, and high or xhigh only for hard debugging. Subagents use Haiku or Sonnet, as the global `CLAUDE.md` says; hooks can't set that.
-
-For a multi-file change that skips `/to-spec`, start in plan mode (Shift+Tab).
-
-### Prompting
-
-These come from Anthropic's prompting pages for Opus 5.5 and Sonnet 5.5, and from a review of my last 80 prompts:
-
-- Change the effort level to change how much Claude thinks. "Think carefully" and "think less" lines don't work reliably.
-- Name the exact thing to avoid, as in "don't add tests". Write "Use X when..." in place of "CRITICAL: you MUST use X".
-- Give a deliverable and the freedom to decide. "Build the whole mini-games on your own" worked well.
-- Name the target when resuming. "Keep working on ticket 12" beats "keep working".
-- Number the asks when one prompt holds several.
-- Sonnet 5.5 at low or medium effort may skip checks, and it adds tests and docs nobody asked for. At xhigh it starts its own review subagents.
-- Opus 5.5 can stop early on long unattended runs. Give it a checklist.
-
-### Matt's iteration loop
-
-For a feature or a multi-file change, I run Matt's loop. Each step writes a doc or a ticket that the next step reads, so no step depends on chat history. Run `/setup-matt-pocock-skills` once per repo to set the issue tracker and doc layout.
-
-1. `/grilling` questions the plan until the gaps show. `/domain-modeling` records terms and decisions in `GLOSSARY.md` and ADRs along the way.
-2. `/to-spec` turns the conversation into a spec on the issue tracker.
-3. `/to-tickets` splits the spec into tickets with blocking edges.
-4. `/implement` builds from the spec or tickets. Claude can't start it, so I type it.
-5. `/code-review` (Matt's) checks the change against repo standards and the spec.
-6. `/retro` reviews the session and proposes fixes to the setup.
-
-`tdd`, `diagnosing-bugs` and `prototype` slot in during step 4.
-
-### Reports
-
-Run `/big-report-setup` once per project, write with `/big-report-writing`, and audit with `/big-report-auditing`. Apply the audit with the writing skill's apply mode, and audit again until tiers 1 and 2 come back empty. Run `/big-report-retro` at the end of the session. The report skills are modeled on Matt's loop.
-
-### Writing
-
-- Human docs, such as READMEs, guides and comments, use `big-human-docs`. Claude starts it by itself.
-- Agent docs, such as skills, `CLAUDE.md` and `AGENTS.md`, use Matt's `writing-for-agents` for structure and pstack's `unslop` for sentences. The global `AGENTS.md` calls for both when available.
-
-### Review and debugging
-
-- `/code-review` (built-in) finds bugs in a diff or PR. `/security-review` covers security.
-- `diagnosing-bugs` (Matt) runs a diagnosis loop for hard bugs and regressions.
-- `interrogate` and `blast-radius` (pstack) run an adversarial review and find what a change could break elsewhere.
-
-### Compaction and handoff
-
-Matt's loop makes this easy. Specs, tickets, ADRs and `GLOSSARY.md` hold the state, so a fresh session reads them and carries on. Prefer that loop for anything that will outlast one session.
-
-When the work isn't tracked in docs:
-
-- `/handoff` (Matt) writes a handoff doc to `.agents/memory/local/handoffs/` that names the skills the next session should load. Start a fresh session from it.
-- `/compact` (built-in) summarizes the conversation in place. It is cheaper than a handoff but loses detail.
-- `/clear` (built-in) starts over between unrelated tasks.
-- `show-me-your-work` (pstack) keeps a TSV decision log during unattended work, which a later session can read.
-
-The [`session-nudge.sh`](#hooks) hook suggests `/handoff` at 60% context use. A `SessionStart` hook with the `compact` matcher suggests it right after a compaction.
-
-### Meta workflow
-
-Reviewing sessions:
-
-- `/retro` (Matt) reviews one session and proposes setup fixes: checks, navigation, steering docs and tool cost.
-- `/big-report-retro` does the same for report sessions, against `docs/agents/big-report.md`.
-- `/big-meta-retro` reviews every session since its last run against my global setup, and proposes what to remove, change or add. It asks me to run `/insights` and `/skill-doctor` first, and applies only the items I pick.
-- `npx ccusage@latest daily` or `weekly` shows token use by day or session.
-
-`session-nudge.sh` suggests `/big-meta-retro` on the first prompt of a session, at most once every 7 days. After 3 corrections in one session, it asks Claude to restate the rule and offer to save it.
-
-Maintaining a project:
-
-- `/big-maintenance-skill` scans the current project for bloated docs, outdated skills and stale files, branches and worktrees. It files one maintenance issue with the evidence and the human's gates quoted. A later agent runs the issue.
-
-Creating and editing skills:
-
-- `skill-creator` (anthropic-skills) writes a new skill, including one from the current conversation. Run it in the session whose workflow you want to keep.
-- `/retro` edits existing skills and docs when a session shows a gap.
-
-Neither skill knows this repo's conventions, so apply them by hand:
-
-- Put the skill in `skills/<name>/SKILL.md` and start the name with `big-`.
-- Set `disable-model-invocation: true` unless Claude should start the skill by itself.
-- Add a row to the [Mine](#mine) table, and to the install-together table if it calls another skill.
-- Re-run `install.sh mine` to link it.
-- Write the skill text with `writing-for-agents` and `unslop`, and the README row with `big-human-docs`.
-
-The [pre-commit check](#repo-check) fails the commit if any of the first three is missing.
-
 ## Mine
 
 In [`skills/`](skills). Every skill I write starts with `big-`, and runs only when I type its name, except `big-human-docs`.
@@ -207,7 +210,7 @@ In [`skills/`](skills). Every skill I write starts with `big-`, and runs only wh
 | [`big-report-writing`](skills/big-report-writing/SKILL.md) | Writes a report in seven modes: template, paraphrase, evaluation section, figures, feedback, finalize and apply a spec. |
 | [`big-report-auditing`](skills/big-report-auditing/SKILL.md) | Reads a report as a co-researcher, raises concerns as questions, checks citations and writes `<report>.audit.md`. |
 | [`big-report-retro`](skills/big-report-retro/SKILL.md) | Compares a finished session with `docs/agents/big-report.md` and proposes updates. |
-| [`big-meta-retro`](skills/big-meta-retro/SKILL.md) | Reads all conversations since the last run and proposes changes to my global config, skills, plugins, MCP servers and hooks. |
+| [`big-meta-retro`](skills/big-meta-retro/SKILL.md) | Reads Claude conversations since the last run and proposes changes to my global config, skills, plugins, MCP servers and hooks. |
 
 Some of my skills call others. Install these together:
 
@@ -230,7 +233,7 @@ These skills belong to one project and live in its `.claude/skills/`. `install.s
 
 ## Matt Pocock's skills
 
-Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh matt` installs the whole set as a native plugin in Claude Code and Codex. This table lists the skills I use. Skills shown with a `/` run only when I type them.
+Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh matt` installs the whole plugin in Claude Code and the skills listed below in Codex. This table lists the skills I use. Skills shown with a `/` run only when I type them.
 
 | Skill | What it does |
 | --- | --- |
@@ -241,7 +244,7 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh m
 | `/implement` | Builds from a spec or a set of tickets. |
 | `code-review` | Reviews changes against repo standards and the originating spec. |
 | `/retro` | Reviews a session and proposes fixes to the agent's setup. |
-| `/handoff` | Writes a handoff doc to `.agents/memory/local/handoffs/` so a fresh session can pick up the work. |
+| `/handoff` | Writes a [handoff](#compaction-and-handoff) for a fresh session. |
 | `codebase-design` | Gives shared vocabulary for deep modules and seams. |
 | `research` | Gathers findings from primary sources into a Markdown file. |
 | `prototype` | Builds a throwaway prototype to answer a design question. |
