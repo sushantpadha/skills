@@ -23,7 +23,6 @@ A project AGENTS.md or CLAUDE.md holds only project commands and pointers to doc
 - Deploy only when I ask.
 - "c&p" means: run the pre-commit hooks, commit, run the pre-push checks, then push without asking, unless another rule says to confirm first. Report `git log -1 --oneline` and the push result.
 - Put private or machine-local agent memory in `.agents/memory/local/`, which each repo gitignores by name.
-- Write `/handoff` docs to `.agents/memory/local/handoffs/<date>-<slug>.md` in the repo, not `/tmp`.
 
 ## Verification
 

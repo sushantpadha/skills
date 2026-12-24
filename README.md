@@ -74,7 +74,7 @@ Run `/setup-matt-pocock-skills` once if the repo needs Matt's tracker and doc la
 ### Compaction and handoff
 
 - **The work is on a ticket.** Start a fresh session with the ticket number, spec and any decisions the next agent needs.
-- **The chat holds decisions.** Type `/handoff` with the next task. [My global instructions](agent-docs/AGENTS.md) put the file in `.agents/memory/local/handoffs/<date>-<slug>.md`. Give the next session that path.
+- **The chat holds decisions.** Type `/handoff` with the next task. It saves the file in the OS temp folder, such as `/tmp`, so it's gone after a reboot. Give the next session that path.
 - **I'm staying in Claude Code.** Use `/compact` to summarize the same task in place or `/clear` to start an unrelated task.
 - **I'm leaving the agent to work unattended.** Use `show-me-your-work` to keep a TSV decision log.
 
@@ -152,6 +152,9 @@ In [`hooks/`](hooks). `install.sh` links each file on its own, so the state and 
 | [`session-nudge.sh`](hooks/session-nudge.sh) | `UserPromptSubmit` hook that adds one-line nudges to Claude's context: a weekly retro, saving a rule after 3 corrections, and `/handoff` at 60% context use. It ignores subagent reports and harness notifications. |
 | `claude-notifier-on-*.js`, `_lib/`, `claude-notifier-config.json` | Desktop popup and sound when Claude finishes, asks a question, needs permission or a subagent stops. |
 | `cc_ring/` | Plays a sound on `Stop`. |
+| [`trash-guard.py`](hooks/trash-guard.py) | `PreToolUse` hook on Bash that denies `rm`, `shred`, `find -delete` and `git clean` outside temp folders and tells the agent to use `trash-put` (from `trash-cli`). It reads only the command line, so a script that deletes files still runs. |
+
+Codex runs `trash-guard.py` too. I add the same `PreToolUse` entry to `~/.codex/hooks.json` and trust it once with `/hooks`.
 
 Two hooks live only in `settings.json`:
 
@@ -183,8 +186,6 @@ See [Claude Code tool token usage](docs/claude-tool-tokens.md) for the session s
 Run it by hand with `scripts/check.sh`.
 
 [`scripts/agents_migrate.py`](scripts/agents_migrate.py) moves project instructions to `AGENTS.md`, links `CLAUDE.md` to it, and moves Claude memory to `.agents/memory/`. Use `scan` to list projects. To scan outside your home folder, list extra folders in `~/.agents/migration/roots.txt`, one per line. Use `apply` to preview changes and add `--go` to apply them.
-
-[`scripts/review_repos.py`](scripts/review_repos.py) checks the owner and visibility of each `origin` and flags memory Git would include in a public repo. Use `--all` for a summary or open the menu to stage and commit.
 
 ## Skill sets in use
 

@@ -141,6 +141,8 @@ def apply(go):
                 trash.mkdir(parents=True, exist_ok=True)
                 shutil.move(claude_doc, trash / claude_doc.name)
                 claude_doc.symlink_to("AGENTS.md")
+        elif claude_doc.is_file() and claude_doc.read_text().startswith("@AGENTS.md\n"):
+            pass  # imports AGENTS.md and adds Claude-only rules
         elif cm == "yes" and am == "yes":
             did.append("NEEDS-MERGE: has both CLAUDE.md and AGENTS.md")
         elif claude_doc.is_file() and claude_doc.read_text().strip() != "@AGENTS.md":
