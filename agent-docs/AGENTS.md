@@ -19,6 +19,7 @@ A project AGENTS.md or CLAUDE.md holds only project commands and pointers to doc
 - When I say commit or push, finish it and report `git log -1 --oneline` and the push result.
 - After a review, fix every finding unless I say otherwise.
 - When I say "keep working" after a stop, re-read the task list or plan and continue without asking.
+- Once I authorize an action, complete it and its verification without asking again unless the scope changes or a new approval is required.
 - Deploy only when I ask.
 - "c&p" means: run the pre-commit hooks, commit, run the pre-push checks, then push without asking, unless another rule says to confirm first. Report `git log -1 --oneline` and the push result.
 - Put private or machine-local agent memory in `.agents/memory/local/`, which each repo gitignores by name.
