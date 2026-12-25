@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/sushantpadha/skills)](https://skills.sh/sushantpadha/skills)
 
-My agent skills, the global docs I give Claude Code and Codex, Claude Code hooks, and a record of which outside skill sets I use. Each [Agent Skill](https://agentskills.io) has its own folder with a `SKILL.md`.
+My agent skills, the global docs I give Claude Code, Codex and Antigravity, Claude Code hooks, and a record of which outside skill sets I use. Each [Agent Skill](https://agentskills.io) has its own folder with a `SKILL.md`.
 
 [Workflows](#workflows) | [Install](#install) | [Setup](#setup) | [Skill sets in use](#skill-sets-in-use)
 
@@ -119,7 +119,7 @@ Name parts to install only those. `install.sh mine` installs this repo and nothi
 
 | Part | What `install.sh` does |
 | --- | --- |
-| `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/` and `AGENTS.md` into `~/.codex/` (or `$CODEX_HOME`), and links each file in `hooks/` into `~/.claude/hooks/`. Also links `scripts/check.sh` as the git pre-commit hook. |
+| `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/`, links `AGENTS.md` into `~/.codex/` (or `$CODEX_HOME`) and `~/.gemini/config/`, links `antigravity-skills.json` to `~/.gemini/config/skills.json`, and links each file in `hooks/` into `~/.claude/hooks/`. Also links `scripts/check.sh` as the git pre-commit hook. |
 | `matt` | Installs Matt's native plugin in Claude Code, and the skills in the table below into `~/.agents/skills` for Codex. |
 | `pstack` | Runs `npx skills add cursor/plugins -g -a codex` for the skills in the [pstack](#pstack) table, which installs them in `~/.agents/skills/`. The installer links them into Claude Code's skills directory. pstack lives in the `pstack/` folder of [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). |
 
@@ -138,12 +138,13 @@ At the end, the installer warns about broken global skill links, legacy Codex sk
 
 ### Agent docs
 
-In [`agent-docs/`](agent-docs). Claude Code imports the shared instructions through `CLAUDE.md`. Codex reads `AGENTS.md` directly.
+In [`agent-docs/`](agent-docs). Claude Code imports the shared instructions through `CLAUDE.md`. Codex reads `AGENTS.md` directly. Antigravity reads `AGENTS.md` from `~/.gemini/config/AGENTS.md` and loads `~/.agents/skills/` through `~/.gemini/config/skills.json`.
 
 | File | What it is |
 | --- | --- |
 | [`AGENTS.md`](agent-docs/AGENTS.md) | Shared global instructions: short prose, minimal diffs, checks scaled to risk, and cost-efficient delegation. |
 | [`CLAUDE.md`](agent-docs/CLAUDE.md) | Imports `AGENTS.md` and sets Claude-specific subagent models. |
+| [`antigravity-skills.json`](agent-docs/antigravity-skills.json) | Antigravity skill manifest that points at `~/.agents/skills`. |
 | [`t3-orchestration.md`](agent-docs/t3-orchestration.md) | Covers issue selection, child worktrees and PR monitoring in T3, and maps Claude Code models and effort levels to Codex. |
 | [`statusline.sh`](agent-docs/statusline.sh) | Status line with model name, effort level and context window use. |
 | [`obsidian-edit.sh`](agent-docs/obsidian-edit.sh) | `$VISUAL` wrapper, so `Ctrl+G` edits the prompt in Obsidian. It copies the prompt into the vault, opens it, and waits for Enter in the terminal. I set `VISUAL` in the `env` block of `settings.json` by hand. |

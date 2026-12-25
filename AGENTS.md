@@ -4,7 +4,7 @@ This repo stores my agent skills, forks of other skills, global agent docs and C
 
 - Put each skill I write in `skills/<name>/SKILL.md`. Name it with a `big-` prefix, so it is never confused with an installed skill.
 - Set `disable-model-invocation: true` on a new skill unless it should start by itself.
-- Put global agent docs in `agent-docs/`. `install.sh` links them into `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/` and links the shared `AGENTS.md` into Codex's home.
+- Put global agent docs in `agent-docs/`. `install.sh` links them into `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/`, links the shared `AGENTS.md` into Codex's home and `~/.gemini/config/`, and links `antigravity-skills.json` to `~/.gemini/config/skills.json`.
 - Put Claude Code hook code in `hooks/`. `install.sh` links each file into `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/`, so runtime state stays out of the repo. Register the hook in `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json` by hand.
 - Add a README row for every new skill, agent doc or hook. When the list of outside skills changes, update its "Last updated" date.
 - Keep `~/.agents/skills/` as the agent-neutral location. `install.sh` links each managed skill into `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/`.

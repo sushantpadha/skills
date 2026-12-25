@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install my skills, agent docs and hooks, plus the outside skill sets I use.
-# This installer targets Claude Code and Codex only.
+# This installer targets Claude Code, Codex and Antigravity.
 #   install.sh                  everything: mine, matt, pstack
 #   install.sh mine             only this repo
 #   install.sh matt pstack      only the named parts
@@ -32,12 +32,17 @@ install_mine() {
     echo "skill  $n"
   done
   for f in "$repo"/agent-docs/*; do
+    [ "$(basename "$f")" = antigravity-skills.json ] && continue
     link "$f" "$claude_dir/$(basename "$f")"
     echo "doc    $(basename "$f")"
   done
   mkdir -p "${CODEX_HOME:-$HOME/.codex}"
   link "$repo/agent-docs/AGENTS.md" "${CODEX_HOME:-$HOME/.codex}/AGENTS.md"
   echo "doc    Codex AGENTS.md"
+  mkdir -p "$HOME/.gemini/config"
+  link "$repo/agent-docs/AGENTS.md" "$HOME/.gemini/config/AGENTS.md"
+  link "$repo/agent-docs/antigravity-skills.json" "$HOME/.gemini/config/skills.json"
+  echo "doc    Antigravity AGENTS.md and skills.json"
   # Link hook files one by one, so runtime state and logs stay in the Claude config directory.
   # _lib holds only code, so it is linked whole.
   ( cd "$repo/hooks"
@@ -162,7 +167,7 @@ warn_installs() {
   local shared="$HOME/.agents/skills" legacy="${CODEX_HOME:-$HOME/.codex}/skills"
   local personal="$claude_dir/skills" dir path n
   local -a warnings=()
-  for dir in "$shared" "$personal" "$legacy"; do
+  for dir in "$shared" "$personal" "$legacy" "$HOME/.gemini/config/skills"; do
     for path in "$dir"/*; do
       if [ -L "$path" ] && [ ! -e "$path" ]; then
         warnings+=("Broken skill link: $path")
