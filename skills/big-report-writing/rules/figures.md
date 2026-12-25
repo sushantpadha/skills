@@ -5,6 +5,7 @@
 - F.1 Make each key figure and table readable without the body text. Give it a caption that states what it shows and what to look at.
 - F.2 Draw the core idea in one simple figure. Compare against the baseline side by side, with the same structure in both halves.
 - F.3 Put the core claim's result in a full-width figure. Side analyses and ablations can share a row.
+- F.16 Before the first render, write a 3-line spec: size, placement, labels. Reuse it on every iteration.
 
 ## Style
 

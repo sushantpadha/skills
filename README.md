@@ -13,7 +13,7 @@ For a small change, I give the agent the target, what to leave alone and one way
 | What I'm doing | Where I start |
 | --- | --- |
 | Understanding a repo | `how` for the code, `why` for the decisions, `teach` for both. |
-| Planning a change | `grilling` for open questions, `prototype` to try an idea. Use [Matt's loop](#matts-iteration-loop) when the work needs a spec or tickets. |
+| Planning a change | `sharpen` to improve a rough prompt, `grill-with-docs` for open questions, `prototype` to try an idea. Use [Matt's loop](#matts-iteration-loop) when the work needs a spec or tickets. |
 | Fixing a bug | `diagnosing-bugs` to reproduce and isolate it. Use `tdd` when a cheap test can catch it. |
 | Checking a change | [Review the diff](#review-and-debugging), then run the cheapest check that proves the fix. |
 | Publishing a change | I type `c&p` to run hooks, commit, run pre-push checks and push. Use `pr` to draft a PR body. |
@@ -45,7 +45,7 @@ These come from Anthropic's prompting pages for Opus 5.5 and Sonnet 5.5, and fro
 
 Run `/setup-matt-pocock-skills` once if the repo needs Matt's tracker and doc layout. If I already have a spec or tickets, I start there.
 
-1. Use `grilling` to find gaps in the plan. `domain-modeling` records terms in `GLOSSARY.md` and decisions in ADRs.
+1. Use `grill-with-docs` to find gaps in the plan. It records terms in `GLOSSARY.md` and decisions in ADRs. In Codex, use `grilling` with `domain-modeling`.
 2. Type `/to-spec` to publish the spec on the issue tracker.
 3. Type `/to-tickets` to split the work and record which tickets block others.
 4. Give `/implement` the spec or ticket numbers.
@@ -69,7 +69,7 @@ Run `/setup-matt-pocock-skills` once if the repo needs Matt's tracker and doc la
 
 - `/code-review` (built-in) finds bugs in a diff or PR. `/security-review` covers security.
 - `diagnosing-bugs` (Matt) runs a diagnosis loop for hard bugs and regressions.
-- `interrogate` and `blast-radius` (pstack) run an adversarial review and find what a change could break elsewhere.
+- `blast-radius` (pstack) finds what a change could break elsewhere and proves it by running code.
 
 ### Compaction and handoff
 
@@ -127,10 +127,10 @@ pstack installs only the skills listed in its table below. Add a row and re-run 
 
 A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice. Re-run the script after you move the folder or add a skill.
 
-The installer mirrors manual-only skills in Codex except for `unslop`, which the global writing rules require. I keep `research`, `grilling` and `wizard` manual-only in both agents. Claude Code skill sync is off so I use the local copies.
+The installer mirrors manual-only skills in Codex except for `unslop`, which the global writing rules require. I keep `research` manual-only in both agents. In Claude Code, `grill-with-docs` starts by itself and is the only grilling skill in the menu. It calls `grilling`, which the installer hides from the menu. The installer also removes `grill-me`, `teach`, `to-questionnaire`, `wayfinder` and `wizard` from Matt's Claude plugin, because I don't use them or another skill covers them. Codex has only `grilling`, manual-only. Claude Code skill sync is off so I use the local copies.
 
 - After `npx skills update -g`, run `./install.sh adapter policies` to refresh the pstack adapter and restore invocation policies.
-- After updating Matt's Claude plugin, run `./install.sh policies`. The update can replace the three edited skill files in Claude's cache.
+- After updating Matt's Claude plugin, run `./install.sh policies`. The update can replace the edited skill files and plugin manifest in Claude's cache.
 
 At the end, the installer warns about broken global skill links, legacy Codex skills, and conflicting standalone Claude copies. Review them by hand; warnings do not fail the install. It does not scan project skills or plugin caches.
 
@@ -142,10 +142,9 @@ In [`agent-docs/`](agent-docs). Claude Code imports the shared instructions thro
 
 | File | What it is |
 | --- | --- |
-| [`AGENTS.md`](agent-docs/AGENTS.md) | Shared global instructions: short prose, minimal diffs, cheap checks, and cost-efficient delegation. |
+| [`AGENTS.md`](agent-docs/AGENTS.md) | Shared global instructions: short prose, minimal diffs, checks scaled to risk, and cost-efficient delegation. |
 | [`CLAUDE.md`](agent-docs/CLAUDE.md) | Imports `AGENTS.md` and sets Claude-specific subagent models. |
-| [`model-tiers.md`](agent-docs/model-tiers.md) | Maps Claude Code models and effort levels to Codex for delegation. |
-| [`t3-orchestration.md`](agent-docs/t3-orchestration.md) | Covers issue selection, child worktrees and PR monitoring in T3. |
+| [`t3-orchestration.md`](agent-docs/t3-orchestration.md) | Covers issue selection, child worktrees and PR monitoring in T3, and maps Claude Code models and effort levels to Codex. |
 | [`statusline.sh`](agent-docs/statusline.sh) | Status line with model name, effort level and context window use. |
 | [`obsidian-edit.sh`](agent-docs/obsidian-edit.sh) | `$VISUAL` wrapper, so `Ctrl+G` edits the prompt in Obsidian. It copies the prompt into the vault, opens it, and waits for Enter in the terminal. I set `VISUAL` in the `env` block of `settings.json` by hand. |
 
@@ -186,13 +185,13 @@ Run it by hand with `scripts/check.sh`.
 
 ## Skill sets in use
 
-Last updated: 2026-12-14.
+Last updated: 2026-12-26.
 
 | Set | Skills | Why |
 | --- | --- | --- |
 | [Mine](#mine) | 8 | Reports, human docs, project maintenance and a meta retro. |
 | [Matt Pocock's](#matt-pococks-skills) | 17 | Plan, spec, ticket, build and review loop for multi-session work. |
-| [pstack](#pstack) | 18 | Helpers for design, review and writing. |
+| [pstack](#pstack) | 8 | Helpers for explaining code, checking work and writing. |
 | [Claude built-ins](#claude-built-ins) | 8 | Review, scheduling, config and skill creation. |
 | [Other plugins](#other-plugins) | 2 | Minimal code and UI design. Both disabled. |
 
@@ -237,7 +236,7 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh m
 
 | Skill | What it does |
 | --- | --- |
-| `/grilling` | Questions me on a plan until the gaps show. |
+| `grilling`, `grill-with-docs` | Questions me on a plan until the gaps show. `grill-with-docs` also writes the glossary and ADRs. I use it in Claude Code, and `grilling` in Codex. |
 | `domain-modeling` | Builds `GLOSSARY.md` and ADRs. |
 | `/to-spec` | Turns the conversation into a spec on the issue tracker. |
 | `/to-tickets` | Splits a spec or plan into tickets with blocking edges. |
@@ -251,7 +250,6 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh m
 | `diagnosing-bugs` | Runs a diagnosis loop for hard bugs and regressions. |
 | `tdd` | Develops test-first. |
 | `pr` | Writes a PR body. |
-| `/wizard` | Generates a bash script that walks me through manual steps. |
 | `writing-for-agents` | Sets structure rules for skills, `CLAUDE.md` and `AGENTS.md`. |
 | `/setup-matt-pocock-skills` | Sets a repo's issue tracker, triage labels and doc layout. Run once per repo. |
 
@@ -261,23 +259,13 @@ Source: [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack), by
 
 | Skill | What it does |
 | --- | --- |
-| `poteto-mode` | Sets a concise working style with deliberate subagents. |
-| `poteto-help` | Helps me pick the right skill for a task. |
-| `setup-pstack` | Sets which models pstack uses per role. |
-| `architect` | Sketches types and module structure before code. |
-| `figure-it-out` | Designs an auditable playbook for large changes. |
 | `show-me-your-work` | Keeps a TSV decision log for unattended work. |
-| `swarm` | Fans out parallel workers and returns one report. |
-| `tdd` | Develops test-first, only when the test path is cheap. |
 | `blast-radius` | Finds what a change could break elsewhere. |
-| `interrogate` | Runs an adversarial review where only proven findings survive. |
 | `benchmark-checklist` | Vets a performance measurement before I report it. |
+| `sharpen` | Rewrites my prompt to ask for a deeper task, not a bigger one. |
 | `how` | Explains how code works. |
 | `why` | Explains why code was built that way. |
 | `teach` | Combines `how` and `why` into one explanation. |
-| `no-comments` | Replaces code comments with encodings and checks. |
-| `no-prose` | Replaces agent prose with code and checks, then prunes the rest. |
-| `technical-writing` | Sets a layered standard for docs, RFCs and commit messages. |
 | `unslop` | Strips AI writing patterns. |
 
 ## Claude built-ins
@@ -306,6 +294,5 @@ Both are installed but disabled in `settings.json`. Ponytail's `SessionStart` ho
 
 ## Caveats
 
-- `tdd` exists in both Matt's skills and pstack. Matt's loads as `mattpocock-skills:tdd` from the plugin, and pstack's as `tdd`.
 - The built-ins list is what I use most. It is not every built-in skill.
 - I have only run `/setup-matt-pocock-skills`, `/to-spec`, `/to-tickets` and `/implement` in one project so far.
