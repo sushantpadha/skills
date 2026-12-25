@@ -8,7 +8,7 @@ A project AGENTS.md or CLAUDE.md holds only project commands and pointers to doc
 
 ## Prose
 
-- Write short. Make a first draft of prose, a report section or a comment half the length you would pick. I ask for "shorter" far more often than "longer".
+- Draft prose, report sections and comments at half your usual length.
 - When editing my text, keep my wording and voice. Change only the sentences the request names.
 
 ## Scope
@@ -16,13 +16,17 @@ A project AGENTS.md or CLAUDE.md holds only project commands and pointers to doc
 - Make the minimal diff: the asked change, in the asked file or section. Name a wider fix in one line and wait for my answer.
 - When I ask a question, answer it and stop. Start editing after I say go.
 - Move files to system Trash in place of deleting them.
-- When I say commit or push, finish it and report `git log -1 --oneline` and the push result.
+- Finish requested commits and pushes. For commit, push or `c&p`, report `git log -1 --oneline` and the push result.
 - After a review, fix every finding unless I say otherwise.
 - When I say "keep working" after a stop, re-read the task list or plan and continue without asking.
 - Once I authorize an action, complete it and its verification without asking again unless the scope changes or a new approval is required.
 - Deploy only when I ask.
-- "c&p" means: run the pre-commit hooks, commit, run the pre-push checks, then push without asking, unless another rule says to confirm first. Report `git log -1 --oneline` and the push result.
+- "c&p" means run the pre-commit hooks, commit, run the pre-push checks, then push without asking unless another rule requires confirmation.
 - Put private or machine-local agent memory in `.agents/memory/local/`, which each repo gitignores by name.
+
+## Local compute
+
+- Before heavy compute, inference, or ML, LLM or vision work, read `/mnt/data/vault/machine/nvidia-cuda.md` for shared model storage, the Python venv and the default CUDA toolkit. Reuse them where compatible with the project.
 
 ## Verification
 
@@ -40,7 +44,7 @@ A project AGENTS.md or CLAUDE.md holds only project commands and pointers to doc
 
 ## Shell IO
 
-- When RTK is installed, prefix supported shell commands with `rtk` yourself: `rtk git status`, `rtk grep`, `rtk find`.
+- When RTK is installed, prefix supported shell commands with `rtk`.
 - Start searches in the relevant paths. List matching files or limit the first pass to about 40 matches. Expand when the task needs more.
 - Read the section around the matching lines first. Run `wc -l` before reading a whole file.
-- Keep routine command output under about 4,000 characters. Preserve the exit status and relevant error output. Fetch more detail when needed.
+- Keep routine output under about 4,000 characters. Preserve exit status and relevant errors. Fetch more detail as needed.
