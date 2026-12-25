@@ -25,7 +25,7 @@ I use Claude Code command names below. In Codex I ask for the installed skill by
 
 ### Models and effort
 
-My Claude Code default is Opus at medium effort. I use Sonnet at medium for routine edits, Opus for planning and review, and high or xhigh for hard debugging. [My delegation rules](agent-docs/CLAUDE.md) use Haiku for mechanical work and Sonnet for routine tasks.
+My Claude Code default is Sonnet at medium effort. I use Sonnet at medium for routine edits, Opus for planning and review, and high or xhigh for hard debugging. [My delegation rules](agent-docs/CLAUDE.md) use Haiku for mechanical work and Sonnet for routine tasks.
 
 For a multi-file change that skips `/to-spec`, I start in plan mode (Shift+Tab).
 
@@ -78,8 +78,6 @@ Run `/setup-matt-pocock-skills` once if the repo needs Matt's tracker and doc la
 - **I'm staying in Claude Code.** Use `/compact` to summarize the same task in place or `/clear` to start an unrelated task.
 - **I'm leaving the agent to work unattended.** Use `show-me-your-work` to keep a TSV decision log.
 
-[Claude's hooks](#hooks) suggest `/handoff` at 60% context use and after compaction.
-
 ### Meta workflow
 
 | Scope | What I run | What happens next |
@@ -88,6 +86,7 @@ Run `/setup-matt-pocock-skills` once if the repo needs Matt's tracker and doc la
 | One report session | `/big-report-retro` | I approve edits to the project guide and plan. I make shared skill changes myself. |
 | One project | `/big-maintenance-skill` | It scans the project and files one issue. The next agent asks before starting maintenance. |
 | Global setup | `/big-meta-retro` | It reviews recent Claude Code and Codex sessions and any other available agent transcripts. I pick which changes to apply. |
+| Every few months | `/big-agent-audit` | It checks the global setup against current guidance and past decisions. I approve changes one at a time. |
 
 For token use alone, run `npx ccusage@latest daily` or `npx ccusage@latest weekly`. For tool output costs, see [Claude Code tool token usage](docs/claude-tool-tokens.md).
 
@@ -124,9 +123,14 @@ Name parts to install only those. `install.sh mine` installs this repo and nothi
 | `matt` | Installs Matt's native plugin in Claude Code, and the skills in the table below into `~/.agents/skills` for Codex. |
 | `pstack` | Runs `npx skills add cursor/plugins -g -a codex` for the skills in the [pstack](#pstack) table, which installs them in `~/.agents/skills/`. The installer links them into Claude Code's skills directory. pstack lives in the `pstack/` folder of [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). |
 
-pstack installs only the skills listed in its table below. Add a row and re-run the script to install another one. Update pstack with `npx skills update -g`. The Claude Code plugin installs Matt's whole set. Codex gets only the listed skills. The table lists the skills I use. Each agent handles plugin updates. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
+pstack installs only the skills listed in its table below. Add a row and re-run the script to install another one. The installer fetches the Claude adapter at the installed pstack revision. The Claude Code plugin installs Matt's whole set. Codex gets only the listed skills. The table lists the skills I use. Each agent handles plugin updates. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
 
 A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice. Re-run the script after you move the folder or add a skill.
+
+The installer mirrors manual-only skills in Codex except for `unslop`, which the global writing rules require. I keep `research`, `grilling` and `wizard` manual-only in both agents. Claude Code skill sync is off so I use the local copies.
+
+- After `npx skills update -g`, run `./install.sh adapter policies` to refresh the pstack adapter and restore invocation policies.
+- After updating Matt's Claude plugin, run `./install.sh policies`. The update can replace the three edited skill files in Claude's cache.
 
 At the end, the installer warns about broken global skill links, legacy Codex skills, and conflicting standalone Claude copies. Review them by hand; warnings do not fail the install. It does not scan project skills or plugin caches.
 
@@ -140,7 +144,9 @@ In [`agent-docs/`](agent-docs). Claude Code imports the shared instructions thro
 | --- | --- |
 | [`AGENTS.md`](agent-docs/AGENTS.md) | Shared global instructions: short prose, minimal diffs, cheap checks, and cost-efficient delegation. |
 | [`CLAUDE.md`](agent-docs/CLAUDE.md) | Imports `AGENTS.md` and sets Claude-specific subagent models. |
-| [`statusline.sh`](agent-docs/statusline.sh) | Status line with model name, effort level and context window use. Writes the context use to `/tmp/cc-nudge/` for `session-nudge.sh`. |
+| [`model-tiers.md`](agent-docs/model-tiers.md) | Maps Claude Code models and effort levels to Codex for delegation. |
+| [`t3-orchestration.md`](agent-docs/t3-orchestration.md) | Covers issue selection, child worktrees and PR monitoring in T3. |
+| [`statusline.sh`](agent-docs/statusline.sh) | Status line with model name, effort level and context window use. |
 | [`obsidian-edit.sh`](agent-docs/obsidian-edit.sh) | `$VISUAL` wrapper, so `Ctrl+G` edits the prompt in Obsidian. It copies the prompt into the vault, opens it, and waits for Enter in the terminal. I set `VISUAL` in the `env` block of `settings.json` by hand. |
 
 ### Hooks
@@ -149,21 +155,12 @@ In [`hooks/`](hooks). `install.sh` links each file on its own, so the state and 
 
 | File | What it is |
 | --- | --- |
-| [`session-nudge.sh`](hooks/session-nudge.sh) | `UserPromptSubmit` hook that adds one-line nudges to Claude's context: a weekly retro, saving a rule after 3 corrections, and `/handoff` at 60% context use. It ignores subagent reports and harness notifications. |
-| `claude-notifier-on-*.js`, `_lib/`, `claude-notifier-config.json` | Desktop popup and sound when Claude finishes, asks a question, needs permission or a subagent stops. |
-| `cc_ring/` | Plays a sound on `Stop`. |
+| [`session-nudge.sh`](hooks/session-nudge.sh) | `UserPromptSubmit` hook that suggests `/big-meta-retro` on the first prompt of a session if the last reminder was at least a week ago. It ignores subagent reports and harness notifications. |
+| `claude-notifier-on-*.js`, `_lib/`, `claude-notifier-config.json` | Desktop popup and sound when Claude finishes, asks a question or needs permission. Subagent alerts are off. |
+| `cc_ring/` | Extra completion sound. Disabled. |
 | [`trash-guard.py`](hooks/trash-guard.py) | `PreToolUse` hook on Bash that denies `rm`, `shred`, `find -delete` and `git clean` outside temp folders and tells the agent to use `trash-put` (from `trash-cli`). It reads only the command line, so a script that deletes files still runs. |
 
 Codex runs `trash-guard.py` too. I add the same `PreToolUse` entry to `~/.codex/hooks.json` and trust it once with `/hooks`.
-
-Two hooks live only in `settings.json`:
-
-| Hook | What it does |
-| --- | --- |
-| `PreToolUse` on Bash: `rtk hook claude` | Rewrites Bash commands to shorter-output versions. See [Other setup](#other-setup). |
-| `SessionStart` with the `compact` matcher | Echoes a nudge to suggest `/handoff` right after a compaction. |
-
-Matt's `/retro` and `/handoff` run only when I type them, so the nudges tell Claude to suggest them, not run them.
 
 ### Other setup
 
@@ -193,7 +190,7 @@ Last updated: 2026-12-14.
 
 | Set | Skills | Why |
 | --- | --- | --- |
-| [Mine](#mine) | 7 | Reports, human docs, project maintenance and a meta retro. |
+| [Mine](#mine) | 8 | Reports, human docs, project maintenance and a meta retro. |
 | [Matt Pocock's](#matt-pococks-skills) | 17 | Plan, spec, ticket, build and review loop for multi-session work. |
 | [pstack](#pstack) | 18 | Helpers for design, review and writing. |
 | [Claude built-ins](#claude-built-ins) | 8 | Review, scheduling, config and skill creation. |
@@ -212,6 +209,7 @@ In [`skills/`](skills). Every skill I write starts with `big-`, and runs only wh
 | [`big-report-auditing`](skills/big-report-auditing/SKILL.md) | Reads a report as a co-researcher, raises concerns as questions, checks citations and writes `<report>.audit.md`. |
 | [`big-report-retro`](skills/big-report-retro/SKILL.md) | Compares a finished session with `docs/agents/big-report.md` and proposes updates. |
 | [`big-meta-retro`](skills/big-meta-retro/SKILL.md) | Reviews coding agent sessions and proposes shared and harness-specific setup changes. |
+| [`big-agent-audit`](skills/big-agent-audit/SKILL.md) | Reviews global settings and existing retro reports. Saves a dated review and decision log in the agents notebook. |
 
 Some of my skills call others. Install these together:
 
@@ -223,6 +221,7 @@ Some of my skills call others. Install these together:
 | `big-report-auditing` | `big-report-setup`, `big-report-writing`, `unslop` |
 | `big-report-retro` | `big-report-setup` |
 | `big-meta-retro` | `big-human-docs`, `unslop` |
+| `big-agent-audit` | `big-human-docs`, `unslop`, `writing-for-agents` (Matt) |
 
 ## Project skills
 
@@ -238,7 +237,7 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh m
 
 | Skill | What it does |
 | --- | --- |
-| `grilling` | Questions me on a plan until the gaps show. |
+| `/grilling` | Questions me on a plan until the gaps show. |
 | `domain-modeling` | Builds `GLOSSARY.md` and ADRs. |
 | `/to-spec` | Turns the conversation into a spec on the issue tracker. |
 | `/to-tickets` | Splits a spec or plan into tickets with blocking edges. |
@@ -247,12 +246,12 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh m
 | `/retro` | Reviews a session and proposes fixes to the agent's setup. |
 | `/handoff` | Writes a [handoff](#compaction-and-handoff) for a fresh session. |
 | `codebase-design` | Gives shared vocabulary for deep modules and seams. |
-| `research` | Gathers findings from primary sources into a Markdown file. |
+| `/research` | Gathers findings from primary sources into a Markdown file. |
 | `prototype` | Builds a throwaway prototype to answer a design question. |
 | `diagnosing-bugs` | Runs a diagnosis loop for hard bugs and regressions. |
 | `tdd` | Develops test-first. |
 | `pr` | Writes a PR body. |
-| `wizard` | Generates a bash script that walks me through manual steps. |
+| `/wizard` | Generates a bash script that walks me through manual steps. |
 | `writing-for-agents` | Sets structure rules for skills, `CLAUDE.md` and `AGENTS.md`. |
 | `/setup-matt-pocock-skills` | Sets a repo's issue tracker, triage labels and doc layout. Run once per repo. |
 

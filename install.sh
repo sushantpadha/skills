@@ -104,17 +104,59 @@ install_matt() {
   fi
 }
 
+install_pstack_adapter() {
+  local commit content target="$HOME/.agents/docs/harness/claude-code.md"
+  local alias_path="$claude_dir/docs/harness/claude-code.md"
+  commit=$(jq -er '[.skills[] | select(.source == "cursor/plugins" and (.skillPath | contains("pstack/"))) | .commit] | unique | if length == 1 then .[0] else error("Expected one pstack revision") end' "$HOME/.agents/.skill-lock.json")
+  [[ $commit =~ ^[0-9a-f]{40}$ ]] || return 1
+  content=$(curl -fsSL "https://raw.githubusercontent.com/cursor/plugins/$commit/pstack/docs/harness/claude-code.md")
+  [[ $content == '# pstack in Claude Code'* ]] || return 1
+  mkdir -p "$(dirname "$target")" "$(dirname "$alias_path")"
+  printf '%s\n' "$content" > "$target"
+  if ! [[ $alias_path -ef $target ]]; then
+    ln -s "$target" "$alias_path"
+  fi
+}
+
 # Install pstack once in ~/.agents/skills, then link it for Claude Code.
 install_pstack() {
   npx_add pstack cursor/plugins "## pstack"
+  install_pstack_adapter
 }
 
 for p in $parts; do
   case $p in
+    policies) ;;
+    adapter) install_pstack_adapter ;;
     mine|matt|pstack) "install_$p" ;;
     *) echo "unknown part '$p'. Parts: mine, matt, pstack" >&2; exit 1 ;;
   esac
 done
+
+sync_codex_policies() {
+  local name dir file
+  while read -r name; do
+    dir="$HOME/.agents/skills/$name"
+    [[ $name != unslop && -f "$dir/SKILL.md" ]] || continue
+    sed -n '1,/^---$/p' "$dir/SKILL.md" | grep -Eq '^disable-model-invocation: +true *$' || continue
+    file="$dir/agents/openai.yaml"
+    if [[ -e $file ]]; then
+      grep -Eq '^ +allow_implicit_invocation: +false *$' "$file" ||
+        echo "Review existing Codex policy: $file" >&2
+      continue
+    fi
+    mkdir -p "$dir/agents"
+    printf 'policy:\n  allow_implicit_invocation: false\n' > "$file"
+  done < <(
+    for dir in "$repo"/skills/*/; do basename "$dir"; done
+    listed "## Matt Pocock's skills"
+    listed "## pstack"
+  )
+}
+
+sync_codex_policies
+
+python3 "$repo/scripts/manual-skills.py" "$claude_dir"
 
 warn_installs() {
   local shared="$HOME/.agents/skills" legacy="${CODEX_HOME:-$HOME/.codex}/skills"

@@ -16,12 +16,12 @@ A project AGENTS.md or CLAUDE.md holds only project commands and pointers to doc
 - Make the minimal diff: the asked change, in the asked file or section. Name a wider fix in one line and wait for my answer.
 - When I ask a question, answer it and stop. Start editing after I say go.
 - Move files to system Trash in place of deleting them.
-- Finish requested commits and pushes. For commit, push or `c&p`, report `git log -1 --oneline` and the push result.
-- After a review, fix every finding unless I say otherwise.
-- When I say "keep working" after a stop, re-read the task list or plan and continue without asking.
+- "c&p" means run pre-commit hooks, commit, run pre-push checks and push. For commit, push or c&p, report `git log -1 --oneline` and the push result.
+- For standalone reviews, report findings and wait. When reviewing your own implementation, fix all findings within scope.
+- Follow my explicit instructions even when you prefer a different approach.
+- Do not invent requirements, restrictions or approval steps. If instructions conflict, identify the conflict before proceeding.
 - Once I authorize an action, complete it and its verification without asking again unless the scope changes or a new approval is required.
 - Deploy only when I ask.
-- "c&p" means run the pre-commit hooks, commit, run the pre-push checks, then push without asking unless another rule requires confirmation.
 - Put private or machine-local agent memory in `.agents/memory/local/`, which each repo gitignores by name.
 
 ## Local compute
@@ -39,12 +39,11 @@ A project AGENTS.md or CLAUDE.md holds only project commands and pointers to doc
 ## Delegation
 
 - Before every subagent call, explicitly select the lowest-token-use model capable of the task whenever model selection is supported. Use lightweight models for mechanical work, mid-tier models for routine work, and stronger models only when I ask or the task needs them. Check the model argument before dispatch; do not silently inherit the parent model.
-- Claude Code to Codex model tiers: Haiku 5.5 medium = GPT-6.2 Sol low; Sonnet 5.5 medium = Sol low-medium; Sonnet 5.5 high = Sol medium; Opus 5.5 medium = Sol high; Opus 5.5 high = GPT-6.3 Astra medium-high; Fable 5.2 = Astra high-xhigh.
+- When mapping Claude Code to Codex for delegation, read `~/projects/skills/agent-docs/model-tiers.md`.
 - Ask each subagent for findings with file:line references, in 300 words or fewer.
+- When I ask you to orchestrate coding work in T3, read `~/projects/skills/agent-docs/t3-orchestration.md`.
 
 ## Shell IO
 
-- When RTK is installed, prefix supported shell commands with `rtk`.
-- Start searches in the relevant paths. List matching files or limit the first pass to about 40 matches. Expand when the task needs more.
-- Read the section around the matching lines first. Run `wc -l` before reading a whole file.
-- Keep routine output under about 4,000 characters. Preserve exit status and relevant errors. Fetch more detail as needed.
+- Prefix supported commands with `rtk` when installed.
+- Keep searches, reads and output focused. Preserve errors and exit status.
