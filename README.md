@@ -113,38 +113,70 @@ Run `skill-creator` in the session whose workflow I want to keep. It can also re
 
 ## Install
 
-The skills only, into Claude Code, Codex, Cursor, OpenCode and other agents, using the [`skills` CLI](https://skills.sh):
+Pick one option. The first installs only my skills. The second sets up everything from a clone.
+
+### Skills only
+
+Installs my skills into Claude Code, Codex and other agents with the [`skills` CLI](https://skills.sh). It doesn't run `install.sh`, so it adds no agent docs, hooks or outside skill sets.
 
 ```bash
 npx skills add sushantpadha/skills
 ```
 
-Everything, linked from a clone: my skills, global agent docs and hooks, Matt Pocock's skills and pstack:
+### Everything
+
+Clone the repo and run the installer. It sets up my skills, agent docs and hooks, then Matt Pocock's skills and pstack.
 
 ```bash
 git clone https://github.com/sushantpadha/skills ~/skills && ~/skills/install.sh
 ```
 
-Claude Code uses `$CLAUDE_CONFIG_DIR` (default `~/.claude`) and Codex uses `$CODEX_HOME` (default `~/.codex`). The paths below assume those defaults.
+The full setup needs `npx`, `jq` and `curl`. Without `claude` on your PATH, the installer skips Matt's Claude plugin. It prints a message for each step it skips. Re-run the script after you move the clone or add a skill. Re-running is safe.
 
-Name parts to install only those. `install.sh mine` installs this repo and nothing else.
+### Choose parts
 
-| Part | What `install.sh` does |
+To install only some parts, name them.
+
+```bash
+./install.sh mine          # this repo only
+./install.sh matt pstack   # the outside skill sets only
+```
+
+| Part | What it installs |
 | --- | --- |
-| `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/`, links `AGENTS.md` into `~/.codex/` (or `$CODEX_HOME`) and `~/.gemini/config/`, links `antigravity-skills.json` to `~/.gemini/config/skills.json`, links each file in `hooks/` into `~/.claude/hooks/`, and links `scripts/find-skill` into `~/.local/bin/`. Also links `scripts/check.sh` as the git pre-commit hook. |
-| `matt` | Installs Matt's native plugin in Claude Code, and the skills in the table below into `~/.agents/skills` for Codex. |
-| `pstack` | Runs `npx skills add cursor/plugins -g -a codex` for the skills in the [pstack](#pstack) table, which installs them in `~/.agents/skills/`. The installer links them into Claude Code's skills directory. pstack lives in the `pstack/` folder of [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). |
+| `mine` | Links every skill in `skills/`, the agent docs, the hooks and `scripts/find-skill`. Also links the repo check as the git pre-commit hook. |
+| `matt` | Installs Matt's whole plugin in Claude Code. Installs the skills in his README table into `~/.agents/skills/` for Codex and Antigravity. |
+| `pstack` | Installs the skills in the pstack table into `~/.agents/skills/` and links them into Claude Code. Add a row to that table and re-run to add a skill. |
 
-pstack installs only the skills listed in its table below. Add a row and re-run the script to install another one. The installer fetches the Claude adapter at the installed pstack revision. The Claude Code plugin installs Matt's whole set. Codex gets only the listed skills. The table lists the skills I use. Each agent handles plugin updates. `npx skills add sushantpadha/skills` doesn't run `install.sh`, so it installs my skills only.
+### Where each agent reads skills
 
-A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice. Re-run the script after you move the folder or add a skill.
+| Agent | Skills | Global instructions |
+| --- | --- | --- |
+| Claude Code (`claude`) | `~/.claude/skills/` for my and pstack skills. Matt's skills come from his plugin. | `~/.claude/CLAUDE.md` |
+| Codex (`codex`) | `~/.agents/skills/` | `~/.codex/AGENTS.md` |
+| Antigravity (`agy`) | `~/.agents/skills/`, through `~/.gemini/config/skills.json` | `~/.gemini/config/AGENTS.md` |
 
-The installer mirrors manual-only skills in Codex except for `unslop`, which the global writing rules require. I keep `research` manual-only in both agents. In Claude Code, `grill-with-docs` starts by itself and is the only grilling skill in the menu. It calls `grilling`, which the installer hides from the menu. The installer also removes `grill-me`, `teach`, `to-questionnaire`, `wayfinder` and `wizard` from Matt's Claude plugin, because I don't use them or another skill covers them. Codex has only `grilling`, manual-only. Claude Code skill sync is off so I use the local copies.
+Claude Code uses `$CLAUDE_CONFIG_DIR` (default `~/.claude`) and Codex uses `$CODEX_HOME` (default `~/.codex`). The paths above assume those defaults.
 
-- After `npx skills update -g`, run `./install.sh adapter policies` to refresh the pstack adapter and restore invocation policies.
-- After updating Matt's Claude plugin, run `./install.sh policies`. The update can replace the edited skill files and plugin manifest in Claude's cache.
+After a full install, each skill in the Mine, Matt and pstack tables reaches all three agents. The installer warns when one is missing. Claude's built-in commands, such as `/code-review` and `/simplify`, exist only in Claude Code.
 
-At the end, the installer warns about broken global skill links, legacy Codex skills, and conflicting standalone Claude copies. Review them by hand; warnings do not fail the install. It does not scan project skills or plugin caches.
+### When skills start
+
+The installer sets when each skill starts on its own.
+
+- Codex: a skill with `disable-model-invocation: true` starts only when you name it. The exception is `unslop`, which the global writing rules need.
+- Claude Code: `research` starts only when you name it. The installer hides `grill-me`, `teach`, `to-questionnaire`, `wayfinder` and `wizard` from Matt's plugin, because I don't use them and another skill covers them. `grilling` and `grill-with-docs` both stay in the menu. `grill-with-docs` calls `grilling`.
+
+### Updates
+
+- After `npx skills update -g`, run `./install.sh adapter policies`. It refreshes the pstack adapter and restores the start rules.
+- After you update Matt's Claude plugin, run `./install.sh policies`. The update can replace the edited plugin files.
+
+### Existing files and warnings
+
+A real file in the way is renamed to `<name>.bak`. A real skill folder in the way moves to `~/.agents/skills-backup/`, so agents don't load it twice.
+
+At the end, the installer warns about broken links, legacy Codex skills, duplicate Claude copies and missing skills. Read the warnings. They don't fail the install, and the installer doesn't scan project skills.
 
 ## Setup
 
@@ -261,11 +293,11 @@ These skills belong to one project and live in its `.claude/skills/`. `install.s
 
 ## Matt Pocock's skills
 
-Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh matt` installs the whole plugin in Claude Code and the skills listed below in Codex. This table lists the skills I use. Skills shown with a `/` run only when I type them.
+Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh matt` installs the whole plugin in Claude Code and the skills listed below for Codex and Antigravity. This table lists the skills I use. Skills shown with a `/` run only when I type them.
 
 | Skill | What it does |
 | --- | --- |
-| `grilling`, `grill-with-docs` | Questions me on a plan until the gaps show. `grill-with-docs` also writes the glossary and ADRs. I use it in Claude Code, and `grilling` in Codex. |
+| `grilling`, `grill-with-docs` | Questions me on a plan until the gaps show. `grill-with-docs` also writes the glossary and ADRs. Claude Code loads both from the plugin, and the installer copies both for Codex and Antigravity. |
 | `domain-modeling` | Builds `GLOSSARY.md` and ADRs. |
 | `/to-spec` | Turns the conversation into a spec on the issue tracker. |
 | `/to-tickets` | Splits a spec or plan into tickets with blocking edges. |

@@ -60,10 +60,12 @@ install_mine() {
   fi
 }
 
-# Skill names in the README table under heading $1, without a leading /.
+# Every skill name in the first column of the README table under heading $1.
+# A row can list several, as in "`grilling`, `grill-with-docs`". Names carry no leading /.
 listed() {
   awk -v h="$1" '$0 == h {f=1; next} /^## /{f=0} f' "$repo/README.md" \
-    | sed -n 's/^| `\/\{0,1\}\([a-z0-9-]*\)`.*/\1/p'
+    | awk -F'|' '/^\| `/ {print $2}' \
+    | grep -Eo '`/?[a-z0-9-]+`' | tr -d '`/' || true
 }
 
 # Install the skills listed under a README heading with the skills CLI.
@@ -192,6 +194,25 @@ warn_installs() {
       warnings+=("Possible stale Claude skill: $personal/$n (differs from $shared/$n)")
     fi
   done
+  # Each listed skill must reach Codex and Antigravity through $shared. Claude Code reads
+  # its own folder for mine and pstack, and Matt's plugin cache for his skills.
+  local matt pstack_names plugin_cache="$claude_dir/plugins/cache/claude-plugins-official/mattpocock-skills"
+  matt=$(listed "## Matt Pocock's skills")
+  pstack_names=$(listed "## pstack")
+  while read -r n; do
+    [ -n "$n" ] || continue
+    [ -f "$shared/$n/SKILL.md" ] || warnings+=("Missing skill for Codex and Antigravity: $shared/$n")
+    if grep -qx "$n" <<<"$matt"; then
+      [ -n "$(find "$plugin_cache" -path "*/skills/*/$n/SKILL.md" -print -quit 2>/dev/null)" ] ||
+        warnings+=("Missing Claude skill from Matt's plugin: $n (run ./install.sh matt)")
+    else
+      [ -e "$personal/$n/SKILL.md" ] || warnings+=("Missing Claude skill: $personal/$n")
+    fi
+  done < <(
+    for dir in "$repo"/skills/*/; do basename "$dir"; done
+    case " $parts " in *" matt "*) printf '%s\n' "$matt" ;; esac
+    case " $parts " in *" pstack "*) printf '%s\n' "$pstack_names" ;; esac
+  )
   if (("${#warnings[@]}")); then
     printf '\n=== INSTALL WARNINGS (review manually) ===\n' >&2
     printf 'WARNING: %s\n' "${warnings[@]}" >&2

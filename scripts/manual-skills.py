@@ -5,15 +5,14 @@ from pathlib import Path
 codex_manual = {"research", "grilling"}
 claude_manual = {"research"}
 claude_hidden = {"grill-me", "teach", "to-questionnaire", "wayfinder", "wizard"}
-# grill-with-docs is the one grilling skill in Claude's menu. It calls "grilling",
-# so that one stays callable by the model but leaves the menu and gives up its triggers.
+# Both grilling skills stay in Claude's menu. grill-with-docs calls grilling, so grilling
+# keeps its model invocation and must not be hidden.
 claude_headers = {
     "grill-with-docs": [
         "description: Interview the user to sharpen a plan, decision or idea, and record ADRs and a glossary along the way. Use when the user wants to stress-test their thinking or says 'grill'.",
     ],
     "grilling": [
-        "description: Interview loop that other skills call, such as grill-with-docs. Use only when a skill names it.",
-        "user-invocable: false",
+        "description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.",
     ],
 }
 for name in codex_manual:
