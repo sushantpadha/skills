@@ -2,9 +2,10 @@
 """Find a skill by keyword, or ask Haiku to pick one from a goal.
 
   find-skill [words...]      search name, source, README line and description (fzf if installed)
-  find-skill -a "goal"       one cheap `claude -p --model haiku` call returns the top 3
+  find-skill -a "goal"       one cheap call (Haiku via claude -p) returns the top 3, cached.
+                             --codex uses codex exec instead; -f/--force skips the cache and rewrites it
 """
-import os, re, shutil, subprocess, sys
+import hashlib, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
@@ -29,19 +30,112 @@ def index():
             rows.append((m[1], source, m[2], frontmatter_desc(m[1])))
     return rows
 
+def colored(h):
+    name, rest = h.split(" ", 1)
+    src, _, tail = rest.partition("] ")
+    return f"{paint('1;36', name)} {paint('33', src + ']')} {tail}"
+
 def fmt(r):
     s = f"{r[0]} [{r[1]}] {r[2]}"
     return s + (f" | {r[3]}" if r[3] else "")
 
+def run_claude(prompt, model, timeout):
+    cmd = ["claude", "-p", "--model", model, "--output-format", "json", "--no-session-persistence",
+           "--tools", "", "--disable-slash-commands", "--setting-sources", "", prompt]
+    r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
+    try:
+        d = json.loads(r.stdout)
+    except ValueError:
+        raise RuntimeError(f"exit {r.returncode}: {(r.stderr or r.stdout).strip()[:300]}")
+    mu = next(iter(d.get("modelUsage", {}).items()), (model, {}))
+    info = (f"api model={mu[0]} provider={mu[1].get('provider')} in={mu[1].get('inputTokens')}"
+            f" cache_read={mu[1].get('cacheReadInputTokens')} out={mu[1].get('outputTokens')}"
+            f" api_ms={d.get('duration_api_ms')} cost=${d.get('total_cost_usd')} stop={d.get('stop_reason')}")
+    if d.get("is_error"):
+        raise RuntimeError(f"{info} error={str(d.get('result'))[:300]}")
+    return d.get("result", "").strip(), info
+
+def run_codex(prompt, model, timeout):
+    cmd = ["codex", "exec", "-m", model, "-c", "model_reasoning_effort=low", "--skip-git-repo-check",
+           "--ephemeral", "-s", "read-only", "--json", prompt]
+    r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout,
+                       cwd="/tmp")
+    text, usage, err = "", {}, ""
+    for line in r.stdout.splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if e.get("type") == "item.completed" and e["item"].get("type") == "agent_message":
+            text = e["item"]["text"]
+        elif e.get("type") == "turn.completed":
+            usage = e.get("usage", {})
+        elif "error" in e.get("type", ""):
+            err = json.dumps(e)[:300]
+    info = (f"api model={model} effort=low in={usage.get('input_tokens')}"
+            f" cached={usage.get('cached_input_tokens')} out={usage.get('output_tokens')}")
+    if not text:
+        raise RuntimeError(f"exit {r.returncode}: {err or (r.stderr or '').strip()[-300:]}")
+    return text.strip(), info
+
+def paint(code, text, stream=sys.stdout):
+    on = stream.isatty() and "NO_COLOR" not in os.environ
+    return f"\033[{code}m{text}\033[0m" if on else text
+
+def color_pick(text):
+    out = []
+    for line in text.splitlines():
+        m = re.match(r"^(\W*)([\w:-]+)(\s*[-:\u2014\u2013]+\s*)(.*)$", line)
+        out.append(f"{m[1]}{paint('1;36', m[2])}{paint('2', m[3])}{m[4]}" if m else line)
+    return "\n".join(out)
+
+def ask(goal, rows, backend, fresh):
+    prompt = ("Skills (name [source] README line | description):\n" + "\n".join(fmt(r) for r in rows)
+              + f"\n\nGoal: {goal}\n\nPick the 3 best skills. One line each: name, then a reason under 15 words. No other text.")
+    timeout = int(os.environ.get("FIND_SKILL_TIMEOUT", "60"))
+    fn, model = {"claude": (run_claude, os.environ.get("FIND_SKILL_CLAUDE_MODEL", "haiku")),
+                 "codex": (run_codex, os.environ.get("FIND_SKILL_CODEX_MODEL", "gpt-6-luna"))}[backend]
+    note = lambda t: print(paint("2", t, sys.stderr), file=sys.stderr, flush=True)
+    # Cache on the normalized goal and the skill index, not on backend or model. Entries last 60 days.
+    norm = " ".join(goal.lower().split())
+    index_text = "\n".join(fmt(r) for r in rows)
+    key = hashlib.sha256(f"{norm}\0{index_text}".encode()).hexdigest()[:20]
+    cdir = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "find-skill"
+    cache = cdir / f"{key}.txt"
+    ttl = 60 * 86400
+    for old in cdir.glob("*.txt"):
+        if time.time() - old.stat().st_mtime > ttl:
+            old.unlink()
+    if cache.exists() and not fresh:
+        note(f"[{backend}] cache hit, no API call ({cache}); use -f to refresh")
+        print(color_pick(cache.read_text().strip()))
+        return 0
+    note(f"[{backend}] calling model={model}, {len(rows)} skills, prompt {len(prompt)} chars, timeout {timeout}s")
+    t = time.time()
+    try:
+        text, info = fn(prompt, model, timeout)
+    except subprocess.TimeoutExpired:
+        print(paint("1;31", f"[{backend}] TIMEOUT after {timeout}s (model={model})", sys.stderr), file=sys.stderr)
+        return 1
+    except Exception as e:
+        print(paint("1;31", f"[{backend}] FAILED {time.time() - t:.1f}s model={model}: {e}", sys.stderr), file=sys.stderr)
+        return 1
+    note(f"[{backend}] ok {time.time() - t:.1f}s {info}")
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(text + "\n")
+    print(color_pick(text))
+    return 0
+
 args = sys.argv[1:]
 rows = index()
 if args[:1] == ["-a"]:
-    goal = " ".join(args[1:])
+    rest = args[1:]
+    backend = "codex" if "--codex" in rest else "claude"
+    fresh = "-f" in rest or "--force" in rest
+    goal = " ".join(w for w in rest if w not in ("--codex", "-f", "--force"))
     if not goal:
-        sys.exit("usage: find-skill -a \"what I want to do\"")
-    prompt = ("Skills (name [source] README line | description):\n" + "\n".join(fmt(r) for r in rows)
-              + f"\n\nGoal: {goal}\n\nPick the 3 best skills. One line each: name, then a reason under 15 words. No other text.")
-    sys.exit(subprocess.run(["claude", "-p", "--model", "haiku", prompt], stdin=subprocess.DEVNULL).returncode)
+        sys.exit("usage: find-skill -a [--codex] [-f] \"what I want to do\"")
+    sys.exit(ask(goal, rows, backend, fresh))
 
 words = [w.lower() for w in args]
 hits = [fmt(r) for r in rows if all(w in fmt(r).lower() for w in words)]
@@ -52,4 +146,4 @@ if sys.stdout.isatty() and shutil.which("fzf") and len(hits) > 1:
                          input="\n".join(hits), text=True, stdout=subprocess.PIPE).stdout
     print(out, end="")
 else:
-    print("\n".join(hits))
+    print("\n".join(colored(h) for h in hits))
