@@ -1,0 +1,17 @@
+# What /big-learn-map reads. One glob per line, from the folder above learn/.
+
+# Read whole: the question, seen from different sides
+cuda-experiments/references/cited/nixie-osdi26.pdf
+cuda-experiments/references/msched.pdf
+cuda-experiments/references/cited/garg2021-oversub-blog.html
+cuda-experiments/references/cited/perry2020-vmm-blog.html
+cuda-experiments/references/cited/mps-architecture.html
+cuda-experiments/references/cited/ostep-ch22-beyondphys-policy.pdf
+cuda-experiments/references/iitm-gpu-course-slides/iitm-rupesh-naasre-gpu/3-memory.pdf
+
+# Notes from the project
+cuda-experiments/notes/nixie.md
+cuda-experiments/notes/vmm-api.md
+
+# Look things up here
+cuda-experiments/references/cuda-programming-guide.pdf

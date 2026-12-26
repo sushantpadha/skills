@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Find a skill by keyword, or ask Haiku to pick one from a goal.
+
+  find-skill [words...]      search name, source, README line and description (fzf if installed)
+  find-skill -a "goal"       one cheap `claude -p --model haiku` call returns the top 3
+"""
+import os, re, shutil, subprocess, sys
+from pathlib import Path
+
+root = Path(__file__).resolve().parent.parent
+claude = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
+
+def frontmatter_desc(name):
+    for base in (Path.home() / ".agents/skills", claude / "skills"):
+        f = base / name / "SKILL.md"
+        if f.exists():
+            m = re.search(r"^description:\s*(.+)$", f.read_text(), re.M)
+            if m:
+                return m.group(1).strip().strip("\"'")
+    return ""
+
+def index():
+    rows, source = [], ""
+    for line in (root / "README.md").read_text().splitlines():
+        if line.startswith("## "):
+            source = line[3:].strip()
+        m = re.match(r"\|\s*(?:\[)?`/?([\w:-]+)`(?:\]\([^)]*\))?\s*\|(?:[^|]*\|)?\s*(.+?)\s*\|$", line)
+        if m and m[1] not in ("Skill", "Command"):
+            rows.append((m[1], source, m[2], frontmatter_desc(m[1])))
+    return rows
+
+def fmt(r):
+    s = f"{r[0]} [{r[1]}] {r[2]}"
+    return s + (f" | {r[3]}" if r[3] else "")
+
+args = sys.argv[1:]
+rows = index()
+if args[:1] == ["-a"]:
+    goal = " ".join(args[1:])
+    if not goal:
+        sys.exit("usage: find-skill -a \"what I want to do\"")
+    prompt = ("Skills (name [source] README line | description):\n" + "\n".join(fmt(r) for r in rows)
+              + f"\n\nGoal: {goal}\n\nPick the 3 best skills. One line each: name, then a reason under 15 words. No other text.")
+    sys.exit(subprocess.run(["claude", "-p", "--model", "haiku", prompt], stdin=subprocess.DEVNULL).returncode)
+
+words = [w.lower() for w in args]
+hits = [fmt(r) for r in rows if all(w in fmt(r).lower() for w in words)]
+if not hits:
+    sys.exit("no match")
+if sys.stdout.isatty() and shutil.which("fzf") and len(hits) > 1:
+    out = subprocess.run(["fzf", "--no-sort", "--preview", "echo {}", "--preview-window=down:5:wrap"],
+                         input="\n".join(hits), text=True, stdout=subprocess.PIPE).stdout
+    print(out, end="")
+else:
+    print("\n".join(hits))

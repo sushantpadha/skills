@@ -52,6 +52,8 @@ install_mine() {
       link "$repo/hooks/$f" "$claude_dir/hooks/$f"
       echo "hook   $f"
     done )
+  mkdir -p "$HOME/.local/bin" && link "$repo/scripts/find-skill" "$HOME/.local/bin/find-skill"
+  echo "bin    find-skill"
   if [ -d "$repo/.git" ]; then
     ln -sfn ../../scripts/check.sh "$repo/.git/hooks/pre-commit"
     echo "git    pre-commit"

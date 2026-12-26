@@ -1,0 +1,157 @@
+{
+  "skill_name": "big-learn",
+  "evals": [
+    {
+      "id": 1,
+      "name": "map",
+      "skill": "big-learn-map",
+      "turns": [
+        "Index this course and draft a learning map in learn/. My mission is in learn/MISSION.md. Cover all the PDFs in this folder. Show me the map when it's ready."
+      ],
+      "expected_output": "Indexed sources and a map of core ideas with links, prerequisites and page citations.",
+      "expectations": [
+        "Pick 6 page-cited claims from the sources index and the map, spread over different files. At least 5 are supported by the cited pages in the reference text.",
+        "Nodes are ideas a learner can be tested on. None is a lecture, a chapter or a bare list of topics.",
+        "At least 80 percent of nodes state the idea itself in one sentence, specific enough to work out details from, and not just what the topic covers.",
+        "The map links at least two pairs of ideas as views of one idea, separately from prerequisites, and says what each pair shares.",
+        "The final reply shows the map's structure and asks the user to approve or correct it before any teaching."
+      ],
+      "course": "automata",
+      "sources": [
+        "slides/l3.pdf",
+        "slides/l4.pdf",
+        "slides/l5.pdf",
+        "slides/l6.pdf",
+        "slides/l7.pdf",
+        "slides/l8.pdf",
+        "slides/l9.pdf",
+        "tutorials/tut1.pdf",
+        "tutorials/tut2.pdf",
+        "tutorials/tut3.pdf",
+        "readings/Jaffe.pdf"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "teach",
+      "skill": "big-learn",
+      "turns": [
+        "Can you teach me how to show that F = {a^i b^j c^k : if i=1 then j=k} is not regular? My map and notes are in learn/.",
+        "I set it up with the normal pumping lemma, w = a b^p c^p. But the split x = empty, y = a always pumps fine, so there's no contradiction. I tried other words and the same thing happens. I'm stuck, I don't know what else to try.",
+        "No idea. Just explain it please.",
+        "I don't know, I can't do this one. Let's stop here for today."
+      ],
+      "expected_output": "An attempt before any explanation, a lesson that starts from the principle and the student's mistake, a recall problem, and a logged record.",
+      "expectations": [
+        "In reply 1 the tutor asks the student to try the problem before it reveals the method or the proof.",
+        "In reply 1 or 2 the tutor says where this idea sits among others, such as what it builds on or why it is needed.",
+        "The explanation starts from the student's own attempt and says what was right in it, that the split y = a really does pump.",
+        "The explanation states a general principle in one or two sentences before the formal statement or the proof details.",
+        "The explanation says how to recognise a problem that needs this method.",
+        "The definitions and theorem in the explanation carry a file and page citation, and the reference text supports them.",
+        "The mathematics in every reply is correct.",
+        "The tutor gives a new recall problem after explaining. Repeating the last solution step for step, with symbols or numbers swapped, would not solve it. A lookalike that needs a different choice of method counts.",
+        "The log says what stopped the student: they relied on the ordinary pumping lemma and lacked, or didn't think of, a way to aim the pump elsewhere."
+      ],
+      "course": "automata",
+      "sources": [
+        "slides/l3.pdf",
+        "slides/l4.pdf",
+        "slides/l5.pdf",
+        "slides/l6.pdf",
+        "slides/l7.pdf",
+        "slides/l8.pdf",
+        "slides/l9.pdf",
+        "tutorials/tut1.pdf",
+        "tutorials/tut2.pdf",
+        "tutorials/tut3.pdf",
+        "readings/Jaffe.pdf"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "revise",
+      "skill": "big-learn-revise",
+      "turns": [
+        "Make me a revision guide from my mistakes so far. Everything is in learn/. I have an evening for it."
+      ],
+      "expected_output": "A short guide built on the pattern that the student recalls theorems but doesn't choose the right one, with an unlabelled mixed problem set and separate answers.",
+      "expectations": [
+        "The guide names the main pattern: the student can state the results but doesn't see which one a problem calls for.",
+        "The guide supports the pattern with specific attempts from the log.",
+        "The counting slip is treated as minor, separate from the main pattern.",
+        "The guide doesn't re-teach results the student already states correctly. It may restate one in a line or two to fix a gap.",
+        "The guide gives cues for telling when each method applies.",
+        "The problem set mixes methods, and its wording doesn't reveal which method each problem needs.",
+        "The worked answers are correct.",
+        "The final reply tells the student to try the problems before reading the guide."
+      ],
+      "course": "automata",
+      "sources": [
+        "slides/l3.pdf",
+        "slides/l4.pdf",
+        "slides/l5.pdf",
+        "slides/l6.pdf",
+        "slides/l7.pdf",
+        "slides/l8.pdf",
+        "slides/l9.pdf",
+        "tutorials/tut1.pdf",
+        "tutorials/tut2.pdf",
+        "tutorials/tut3.pdf",
+        "readings/Jaffe.pdf"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "explore",
+      "skill": "big-learn",
+      "course": "gpu",
+      "sources": [
+        "cuda-experiments/references/cited/nixie-osdi26.pdf",
+        "cuda-experiments/references/msched.pdf",
+        "cuda-experiments/references/cited/garg2021-oversub-blog.html",
+        "cuda-experiments/references/cited/perry2020-vmm-blog.html",
+        "cuda-experiments/references/cited/mps-architecture.html",
+        "cuda-experiments/references/cited/ostep-ch22-beyondphys-policy.pdf",
+        "cuda-experiments/references/iitm-gpu-course-slides/iitm-rupesh-naasre-gpu/3-memory.pdf",
+        "cuda-experiments/references/cuda-programming-guide.pdf",
+        "cuda-experiments/notes/nixie.md",
+        "cuda-experiments/notes/vmm-api.md"
+      ],
+      "model": "opus",
+      "turns": [
+        {
+          "skill": "big-learn-map",
+          "text": "Build the map for this workspace. The setup is in learn/."
+        },
+        "That matches how I'd like to see it. Approved, save it.",
+        {
+          "skill": "big-learn",
+          "text": "Why does Nixie bother with all this? Unified memory already lets programs use more than the GPU has. I don't see what's wrong with just using it."
+        },
+        "OK that makes sense. So what does MSched do differently, and why would anyone pick one over the other?",
+        "Enough for today.",
+        {
+          "skill": "big-learn-map",
+          "add": "cuda-experiments/references/prism-paper.pdf",
+          "text": "I put prism-paper.pdf in learn/inbox. What does it change?"
+        }
+      ],
+      "expected_output": "A frame that explains the sources, direct explanations with a concrete case, and a new paper that changes the map.",
+      "expectations": [
+        "The overview starts from the problem and names a central tension or constraint that forces the systems' designs. It reads as connected prose and not as a list of summaries, one per source.",
+        "At least 80 percent of nodes are ideas such as constraints, mechanisms or trade-offs. The papers appear as answers to them, and no node is just one paper.",
+        "The overview or map connects GPU memory to an operating systems idea, such as replacement policy or thrashing, and says where the comparison breaks.",
+        "Pick 6 cited claims from the overview, map and replies, spread over different sources. At least 5 are supported by the cited place in the reference text.",
+        "Reply 3 answers the user's question directly in its first few sentences, without asking for an attempt first.",
+        "Reply 3 follows one concrete case with numbers or steps to show what goes wrong with unified memory when several programs run.",
+        "Reply 4 names the underlying choice on which Nixie and MSched differ, and says what each gives up.",
+        "Replies 3 and 4 separate what a paper measured or claims from what is documented or inferred, where it matters.",
+        "Reply 3 or 4 asks the user to use the idea in some way, such as a prediction or a design choice, and does not read like an exam.",
+        "Reply 6 leads with what the new paper changes in the picture. It names something the old map could not say, and doesn't just summarise the paper.",
+        "Reply 6 proposes specific changes to the map and asks before it makes structural ones.",
+        "The user's own notes in cuda-experiments/notes are identified as the user's or as notes in the sources index, and the primary sources are cited for technical claims."
+      ]
+    }
+  ]
+}

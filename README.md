@@ -18,6 +18,7 @@ For a small change, I give the agent the target, what to leave alone and one way
 | Checking a change | [Review the diff](#review-and-debugging), then run the cheapest check that proves the fix. |
 | Publishing a change | I type `c&p` to run hooks, commit, run pre-push checks and push. Use `pr` to draft a PR body. |
 | Writing | [Human and agent docs](#writing) or the [report workflow](#reports). |
+| Learning a subject | [Map it, learn it, revise the gaps](#learning). |
 | Switching sessions | [Resume from a ticket or write a handoff](#compaction-and-handoff). |
 | Fixing the way I work | [Review a session, a report, a project or my global setup](#meta-workflow). |
 
@@ -64,6 +65,17 @@ Run `/setup-matt-pocock-skills` once if the repo needs Matt's tracker and doc la
 
 - Human docs, such as READMEs, guides and comments, use `big-human-docs`. Claude starts it by itself.
 - Agent docs, such as skills, `CLAUDE.md` and `AGENTS.md`, use Matt's `writing-for-agents` for structure and pstack's `unslop` for sentences. The global `AGENTS.md` calls for both when available.
+
+### Learning
+
+These skills work for a course and for scattered research material, such as papers, docs, code and my own notes.
+
+1. Run `/big-learn-map` in the folder, on my strongest model. The first run asks what I want to understand, which sources to read and whether I'm exploring or taking a course. It then reads the sources, writes a one-page overview, drafts a map of the core ideas and waits for my approval.
+2. Run `/big-learn` with a question, or with nothing to see what to do next. When I'm exploring, it explains first and has me use the idea as we talk. In a course, I attempt a problem first.
+3. Drop new material in `learn/inbox/` and run `/big-learn-map` again. It tells me what the material changes before it edits the map.
+4. Run `/big-learn-revise` for a guide and problem set built from my logged gaps.
+
+Everything stays in the folder's `learn/` workspace. An idea counts as mastered when I explain it or solve it unaided again on a later day. There is no separate setup skill, because the map always comes first and asks the setup questions itself.
 
 ### Review and debugging
 
@@ -119,7 +131,7 @@ Name parts to install only those. `install.sh mine` installs this repo and nothi
 
 | Part | What `install.sh` does |
 | --- | --- |
-| `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/`, links `AGENTS.md` into `~/.codex/` (or `$CODEX_HOME`) and `~/.gemini/config/`, links `antigravity-skills.json` to `~/.gemini/config/skills.json`, and links each file in `hooks/` into `~/.claude/hooks/`. Also links `scripts/check.sh` as the git pre-commit hook. |
+| `mine` | Links every skill in `skills/` into `~/.agents/skills/` and `~/.claude/skills/`, links `agent-docs/` into `~/.claude/`, links `AGENTS.md` into `~/.codex/` (or `$CODEX_HOME`) and `~/.gemini/config/`, links `antigravity-skills.json` to `~/.gemini/config/skills.json`, links each file in `hooks/` into `~/.claude/hooks/`, and links `scripts/find-skill` into `~/.local/bin/`. Also links `scripts/check.sh` as the git pre-commit hook. |
 | `matt` | Installs Matt's native plugin in Claude Code, and the skills in the table below into `~/.agents/skills` for Codex. |
 | `pstack` | Runs `npx skills add cursor/plugins -g -a codex` for the skills in the [pstack](#pstack) table, which installs them in `~/.agents/skills/`. The installer links them into Claude Code's skills directory. pstack lives in the `pstack/` folder of [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). |
 
@@ -182,7 +194,18 @@ See [Claude Code tool token usage](docs/claude-tool-tokens.md) for the session s
 
 Run it by hand with `scripts/check.sh`.
 
+### Skill evals
+
+[`evals/big-learn/`](evals/big-learn) tests the learning skills. Three cases use my automata course for mapping, teaching and revising. The fourth uses my GPU papers and notes to map a question, explore it and add a new paper. [`run.py`](evals/big-learn/run.py) copies the material into a scratch folder and plays each case as headless Claude sessions, with or without the skills. `run.py grade` then applies script checks and a Sonnet grader. The material isn't in this repo.
+
+```bash
+python3 evals/big-learn/run.py run OUT_DIR --automata /mnt/data/vault/courses/automata --gpu ~/projects/00-courses/gpu
+python3 evals/big-learn/run.py grade OUT_DIR
+```
+
 [`scripts/agents_migrate.py`](scripts/agents_migrate.py) moves project instructions to `AGENTS.md`, links `CLAUDE.md` to it, and moves Claude memory to `.agents/memory/`. Use `scan` to list projects. To scan outside your home folder, list extra folders in `~/.agents/migration/roots.txt`, one per line. Use `apply` to preview changes and add `--go` to apply them.
+
+[`scripts/find-skill`](scripts/find-skill) finds a skill. `find-skill word ...` matches every word against each skill's name, source, README line and description, and opens fzf when there are several hits. `find-skill -a "what I want to do"` sends the same index to Haiku with `claude -p` and prints the top three skills with a reason each.
 
 ## Skill sets in use
 
@@ -190,7 +213,7 @@ Last updated: 2026-12-26.
 
 | Set | Skills | Why |
 | --- | --- | --- |
-| [Mine](#mine) | 8 | Reports, human docs, project maintenance and a meta retro. |
+| [Mine](#mine) | 11 | Reports, human docs, learning, project maintenance and a meta retro. |
 | [Matt Pocock's](#matt-pococks-skills) | 17 | Plan, spec, ticket, build and review loop for multi-session work. |
 | [pstack](#pstack) | 8 | Helpers for explaining code, checking work and writing. |
 | [Claude built-ins](#claude-built-ins) | 8 | Review, scheduling, config and skill creation. |
@@ -210,6 +233,9 @@ In [`skills/`](skills). Every skill I write starts with `big-`, and runs only wh
 | [`big-report-retro`](skills/big-report-retro/SKILL.md) | Compares a finished session with `docs/agents/big-report.md` and proposes updates. |
 | [`big-meta-retro`](skills/big-meta-retro/SKILL.md) | Reviews coding agent sessions and proposes shared and harness-specific setup changes. |
 | [`big-agent-audit`](skills/big-agent-audit/SKILL.md) | Reviews global settings and existing retro reports. Saves a dated review and decision log in the agents notebook. |
+| [`big-learn-map`](skills/big-learn-map/SKILL.md) | Sets up a learning workspace, reads its papers, docs, notes and code, and builds or updates an overview and a map of the core ideas. Needs `poppler-utils`. |
+| [`big-learn`](skills/big-learn/SKILL.md) | Explains and tests ideas from the map, from the principle down. It logs what I've understood and which questions are open. |
+| [`big-learn-revise`](skills/big-learn-revise/SKILL.md) | Finds the pattern in my logged gaps and writes a short guide and a mixed problem set. |
 
 Some of my skills call others. Install these together:
 
@@ -222,6 +248,8 @@ Some of my skills call others. Install these together:
 | `big-report-retro` | `big-report-setup` |
 | `big-meta-retro` | `big-human-docs`, `unslop` |
 | `big-agent-audit` | `big-human-docs`, `unslop`, `writing-for-agents` (Matt) |
+| `big-learn-map` | `big-learn` |
+| `big-learn-revise` | `big-learn` |
 
 ## Project skills
 
