@@ -1,15 +1,29 @@
 #!/usr/bin/env python3
-"""Find a skill by keyword, or ask Haiku to pick one from a goal.
-
-  find-skill [words...]      search name, source, README line and description (fzf if installed)
-  find-skill -a "goal"       one cheap call (Haiku via claude -p) returns the top 3, cached.
-                             --codex uses codex exec instead; -f/--force skips the cache and rewrites it
-"""
+"""Find a skill by keyword, or ask a cheap model to pick one from a goal. Run with -h for usage."""
 import hashlib, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 claude = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
+
+USAGE = """usage:
+  find-skill [words...]                 match every word against name, source, README line and description
+                                        (fzf if installed)
+  find-skill -a [options] "goal"        ask a model for the top 3 skills, one call, cached
+
+options:
+  -a, --ask              ask a model to pick skills for the goal
+  --provider NAME        claude (default: claude -p) or codex (codex exec)
+  --codex                same as --provider codex
+  -m, --model NAME       model for the provider, e.g. haiku or gpt-6-luna
+                         (default: haiku, or gpt-6-luna with codex;
+                         FIND_SKILL_CLAUDE_MODEL / FIND_SKILL_CODEX_MODEL override the defaults)
+  -f, --force            skip the cache and rewrite the entry
+  -h, --help             show this help
+"""
+
+def die(msg):
+    sys.exit(f"find-skill: {msg}\n\n{USAGE}")
 
 def frontmatter_desc(name):
     for base in (Path.home() / ".agents/skills", claude / "skills"):
@@ -28,6 +42,14 @@ def index():
         m = re.match(r"\|\s*(?:\[)?`/?([\w:-]+)`(?:\]\([^)]*\))?\s*\|(?:[^|]*\|)?\s*(.+?)\s*\|$", line)
         if m and m[1] not in ("Skill", "Command"):
             rows.append((m[1], source, m[2], frontmatter_desc(m[1])))
+    # Installed skills without a README row: name, source and description come from SKILL.md.
+    seen = {r[0] for r in rows}
+    for label, base in (("agents", Path.home() / ".agents/skills"), ("claude", claude / "skills")):
+        for f in sorted(base.glob("*/SKILL.md")):
+            name = f.parent.name
+            if name not in seen:
+                seen.add(name)
+                rows.append((name, f"installed:{label}", frontmatter_desc(name), ""))
     return rows
 
 def colored(h):
@@ -89,12 +111,11 @@ def color_pick(text):
         out.append(f"{m[1]}{paint('1;36', m[2])}{paint('2', m[3])}{m[4]}" if m else line)
     return "\n".join(out)
 
-def ask(goal, rows, backend, fresh):
+def ask(goal, rows, backend, model, fresh):
     prompt = ("Skills (name [source] README line | description):\n" + "\n".join(fmt(r) for r in rows)
               + f"\n\nGoal: {goal}\n\nPick the 3 best skills. One line each: name, then a reason under 15 words. No other text.")
     timeout = int(os.environ.get("FIND_SKILL_TIMEOUT", "60"))
-    fn, model = {"claude": (run_claude, os.environ.get("FIND_SKILL_CLAUDE_MODEL", "haiku")),
-                 "codex": (run_codex, os.environ.get("FIND_SKILL_CODEX_MODEL", "gpt-6-luna"))}[backend]
+    fn = {"claude": run_claude, "codex": run_codex}[backend]
     note = lambda t: print(paint("2", t, sys.stderr), file=sys.stderr, flush=True)
     # Cache on the normalized goal and the skill index, not on backend or model. Entries last 60 days.
     norm = " ".join(goal.lower().split())
@@ -126,18 +147,52 @@ def ask(goal, rows, backend, fresh):
     print(color_pick(text))
     return 0
 
-args = sys.argv[1:]
-rows = index()
-if args[:1] == ["-a"]:
-    rest = args[1:]
-    backend = "codex" if "--codex" in rest else "claude"
-    fresh = "-f" in rest or "--force" in rest
-    goal = " ".join(w for w in rest if w not in ("--codex", "-f", "--force"))
-    if not goal:
-        sys.exit("usage: find-skill -a [--codex] [-f] \"what I want to do\"")
-    sys.exit(ask(goal, rows, backend, fresh))
+def parse(argv):
+    o = {"ask": False, "provider": None, "model": None, "fresh": False, "words": []}
+    it = iter(argv)
+    for a in it:
+        name, eq, inline = a.partition("=")
+        if a in ("-h", "--help"):
+            print(USAGE, end="")
+            sys.exit(0)
+        elif a in ("-a", "--ask"):
+            o["ask"] = True
+        elif a == "--codex":
+            o["provider"] = "codex"
+        elif name in ("--provider", "-m", "--model"):
+            val = inline if eq else next(it, None)
+            if not val or val.startswith("-"):
+                die(f"{name} needs a value")
+            if name == "--provider":
+                if val not in ("claude", "codex"):
+                    die(f"unknown provider {val!r} (use claude or codex)")
+                o["provider"] = val
+            else:
+                o["model"] = val
+        elif a in ("-f", "--force"):
+            o["fresh"] = True
+        elif a.startswith("-") and a != "-":
+            die(f"unknown option {a}")
+        else:
+            o["words"].append(a)
+    return o
 
-words = [w.lower() for w in args]
+opts = parse(sys.argv[1:])
+rows = index()
+if opts["ask"]:
+    backend = opts["provider"] or "claude"
+    model = opts["model"] or {
+        "claude": os.environ.get("FIND_SKILL_CLAUDE_MODEL", "haiku"),
+        "codex": os.environ.get("FIND_SKILL_CODEX_MODEL", "gpt-6-luna"),
+    }[backend]
+    goal = " ".join(opts["words"])
+    if not goal:
+        die('missing goal after -a, e.g. find-skill -a "lint a shell script"')
+    sys.exit(ask(goal, rows, backend, model, opts["fresh"]))
+
+if opts["provider"] or opts["model"] or opts["fresh"]:
+    die("--provider, --model and -f only apply with -a")
+words = [w.lower() for w in opts["words"]]
 hits = [fmt(r) for r in rows if all(w in fmt(r).lower() for w in words)]
 if not hits:
     sys.exit("no match")
