@@ -26,7 +26,7 @@ The rules are in the `rules/` folder of this skill. Read `general.md` every time
 
 ### Template
 
-1. Use the format and template files recorded in the project doc. For LaTeX, include the copied preamble and style files.
+1. Use the format and template files recorded in the project doc. For LaTeX, include the copied preamble and style files. For markdown in the default style, put `title`, `subtitle` and `date` in YAML front matter.
 2. Take the sections from the outline in the project doc. If it has none, use Abstract, Introduction, Background, Design, Implementation, Evaluation, Limitations and Conclusion. Title the sections under G.15.
 3. Fill sections from any notes the author gave, using paraphrase mode. Give every other section a TODO marker that says what belongs there.
 4. After creating the main file, run `report.sh` once. Use the [build check](../big-report-setup/SKILL.md#build-check) for filtered output and pending status.

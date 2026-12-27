@@ -28,7 +28,7 @@ A report argues one answer to one question, for a reader who hasn't seen the sou
 2. **Plan the sections and figures.** Write down the one thing each figure shows. Always include the map and a diagram of each main mechanism or system. When there are several sources or methods, add a table that compares them on the choices from the overview.
 3. **Write** `reports/<topic>/report.md`, with `title`, `subtitle` and `date` in YAML front matter. Put the figures beside it as SVG.
 4. **Trace every claim**, including those in tables, captions, figures and advice. Each has a citation or a mark such as "my example". An example or proof that you worked out needs the mark even when its method is cited.
-5. **Build** it from that folder, where `REPORT_CSS` is the full path to `../assets/report.css`:
+5. **Build** it from that folder, where `REPORT_CSS` is the full path to `../../big-report-writing/assets/report.css`:
 
    `pandoc report.md -s --toc --toc-depth=2 --mathml --embed-resources -c REPORT_CSS -o ../<topic>.html`
 
@@ -40,6 +40,6 @@ Making the figures:
 
 - **Map:** `learn.py graph WORKSPACE --svg reports/<topic>/map.svg`, with `--node a,b,c` for part of it. The caption explains the colours: blue seen, yellow passed, green mastered, red failed.
 - **Architecture and flow:** Graphviz `dot`, or SVG by hand when position carries meaning, such as memory layout or a timeline. Check each box and arrow against a cited page. Put compared systems side by side in the same layout.
-- **Markup:** `![Caption that says what to look at.](nixie.svg){.wide}` sets a wide figure. The page numbers figures in order, so write "Figure 1". `::: idea` sets a principle and `::: open` an unsettled point.
+- **Markup:** as in F.17 of `figures.md`. Use `::: idea` for a principle and `::: open` for an unsettled point.
 
 Done when the page builds without warnings, every figure is captioned and mentioned in the text, and `learn.py check WORKSPACE` passes. Give the user the path and the answer in two sentences.

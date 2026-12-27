@@ -282,6 +282,7 @@ Some of my skills call others. Install these together:
 | --- | --- |
 | `big-human-docs` | `unslop` (pstack) |
 | `big-maintenance-skill` | `big-human-docs`, `unslop`, `writing-for-agents` (Matt) |
+| `big-report-setup` | `big-report-writing` |
 | `big-report-writing` | `big-report-setup`, `big-report-retro`, `unslop` |
 | `big-report-auditing` | `big-report-setup`, `big-report-writing`, `unslop` |
 | `big-report-retro` | `big-report-setup` |

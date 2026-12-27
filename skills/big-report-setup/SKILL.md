@@ -20,8 +20,12 @@ Write `docs/agents/big-report.md`. The other big-report skills stop when it is m
    - Which data does the report use, and which data must it never use? Any form works, such as "everything except a few scratch folders" or "these data folders".
    - What is out of scope or known to be weak?
    - Which folder should hold the report? The default is `report/`. Every file the big-report skills create goes in this folder.
-   - Is it markdown or LaTeX? For LaTeX, which template should it use: an older project's report, a venue template, or none?
+   - Is it markdown or LaTeX? For LaTeX, which template should it use: an older project's report, a venue template, or none? Markdown builds to one HTML page in the default style, unless they want something else.
 3. For LaTeX with a template source, find the files it builds with: the preamble `.tex` files pulled in by `\input` or `\include`, plus any `.sty`, `.cls` and `.bst` files. Copy them into the report folder and list what you copied.
+
+   For markdown in the default style, copy `../big-report-writing/assets/report.css` into the report folder and set its `--accent` to the first figure color. Record this build command, which needs `pandoc` and runs in that folder:
+
+   `pandoc report.md -s --toc --toc-depth=2 --mathml --embed-resources -c report.css -o report.html`
 4. Record these things. Read them from the old report where it has them, and ask the author for the rest:
    - The outline, meaning the section list or the per-task layout.
    - The TODO marker. Use the project's own macro if it has one, such as `\brt{...}`. Otherwise use the default from G.7, and add `xcolor` for LaTeX.
@@ -70,7 +74,7 @@ Done when the doc exists with every field filled or marked TODO, `PLAN.md` lists
 - Folder: <report/>
 - Main file: <path>
 - Format: <markdown | LaTeX>
-- Template files: <paths>, copied from <source, or none>
+- Template files: <paths, such as `report.css`>, copied from <source, or none>
 - Outline: <sections, or the per-task layout>, with background <separate | folded into the introduction>, plus <AI-use disclosure, contribution statement, or neither>
 - Method macro: <LaTeX macro, or none>
 - Figure style: <colors>

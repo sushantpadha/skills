@@ -26,3 +26,7 @@ The project doc's figure style sets the palette.
 - F.13 Put figure captions below the figure and table captions above the table, unless the template says otherwise. Set them one or two sizes smaller than the body text.
 - F.14 Center the gap between side-by-side figures on the page, and align their titles and captions.
 - F.15 Put a figure narrower than the text width in a `wrapfigure` or mid-page, never alone at the top.
+
+## Layout, markdown with the default style only
+
+- F.17 Write a figure as `![Caption](figure.svg)`, and add `{.wide}` to let it run past the text. The page numbers figures in order, so refer to them as "Figure 1". Set a key idea in a `::: idea` block and an open question in a `::: open` block.
