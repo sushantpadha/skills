@@ -1,0 +1,19 @@
+table { display: table; width: 100%; }
+td code, th code { white-space: nowrap; }
+pre code { white-space: pre-wrap; }
+@page { size: A4; margin: 11mm 13mm; }
+@media print {
+  html { font-size: 13.6px; line-height: 1.36; }
+  h1 { font-size: 1.45rem; margin: 1.1rem 0 .35rem; break-after: avoid; }
+  h1.title { font-size: 1.7rem; margin-top: 0; }
+  .subtitle, .date { font-size: .9rem; line-height: 1.3; }
+  h2 { font-size: 1.15rem; margin: 1rem 0 .35rem; break-after: avoid; }
+  p, ol, ul { margin: .45rem 0; }
+  li { margin: .1rem 0; }
+  table { margin: .6rem 0; font-size: .9rem; line-height: 1.3; }
+  th, td { padding: .2rem .7rem .2rem 0; }
+  pre { margin: .5rem 0; padding: .4rem .8rem; }
+  figure { margin: .6rem 0; }
+  figure img { max-width: 92%; }
+  figcaption { margin-top: .3rem; font-size: .88rem; }
+}

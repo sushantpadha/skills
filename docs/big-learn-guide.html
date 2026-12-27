@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-12-27" />
+  <title>The big-learn skills</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+</style>
+  <style type="text/css">:root { --ink: #1c1c22; --muted: #5d5d68; --line: #d9d9e0; --paper: #fff; --accent: #483e8c; --tint: #f4f3fa; }
+html { background: var(--paper); color: var(--ink); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+body { max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+h1, h2, h3, figcaption, caption, table, nav { font-family: Helvetica, Arial, sans-serif; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .4rem; }
+h2 { font-size: 1.3rem; margin: 2.8rem 0 .6rem; }
+h3 { font-size: 1.05rem; margin: 1.8rem 0 .4rem; }
+.subtitle, .date { color: var(--muted); margin: 0; }
+nav#TOC { font-size: .9rem; margin: 2rem 0; padding: .8rem 1.2rem; background: var(--tint); }
+nav#TOC ul { list-style: none; margin: 0; padding: 0; }
+nav#TOC ul ul { padding-left: 1rem; }
+a { color: var(--accent); }
+body { counter-reset: fig; }
+figure { margin: 2rem 0; counter-increment: fig; }
+figcaption::before { content: "Figure " counter(fig) ". "; color: var(--ink); }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+
+@media (min-width: 70rem) { figure:has(.wide) { margin-inline: -9rem; } figure:has(.wide) figcaption { margin-inline: 9rem; } }
+figcaption, caption { font-size: .88rem; line-height: 1.45; color: var(--muted); text-align: left; margin-top: .7rem; }
+caption { caption-side: top; margin-bottom: .5rem; }
+table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .9rem; margin: 1.8rem 0; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .8rem .45rem 0; }
+thead tr { border-block: 1.5px solid var(--ink); }
+tbody tr { border-bottom: 1px solid var(--line); }
+tbody tr:last-child { border-bottom: 1.5px solid var(--ink); }
+code { font-size: .88em; }
+pre { overflow-x: auto; padding: .8rem 1rem; background: var(--tint); line-height: 1.4; }
+math[display="block"] { overflow: auto hidden; margin: 1.2rem 0; }
+
+.idea, .open { margin: 1.5rem 0; padding: .1rem 1.1rem; background: var(--tint); }
+.open { background: none; border: 1px dashed var(--muted); }
+@media print { body { max-width: none; padding: 0; } nav#TOC { display: none; } figure, table { break-inside: avoid; } }
+</style>
+  <style type="text/css">table { display: table; width: 100%; }
+td code, th code { white-space: nowrap; }
+pre code { white-space: pre-wrap; }
+@page { size: A4; margin: 11mm 13mm; }
+@media print {
+html { font-size: 13.6px; line-height: 1.36; }
+h1 { font-size: 1.45rem; margin: 1.1rem 0 .35rem; break-after: avoid; }
+h1.title { font-size: 1.7rem; margin-top: 0; }
+.subtitle, .date { font-size: .9rem; line-height: 1.3; }
+h2 { font-size: 1.15rem; margin: 1rem 0 .35rem; break-after: avoid; }
+p, ol, ul { margin: .45rem 0; }
+li { margin: .1rem 0; }
+table { margin: .6rem 0; font-size: .9rem; line-height: 1.3; }
+th, td { padding: .2rem .7rem .2rem 0; }
+pre { margin: .5rem 0; padding: .4rem .8rem; }
+figure { margin: .6rem 0; }
+figure img { max-width: 92%; }
+figcaption { margin-top: .3rem; font-size: .88rem; }
+}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">The big-learn skills</h1>
+<p class="subtitle">Turn scattered sources into a map of ideas, then
+learn it and keep it</p>
+<p class="date">2026-12-27</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#what-they-are-for" id="toc-what-they-are-for">What they
+are for</a></li>
+<li><a href="#how-to-use-it" id="toc-how-to-use-it">How to use
+it</a></li>
+<li><a href="#use-cases" id="toc-use-cases">Use cases</a></li>
+<li><a href="#features-worth-knowing" id="toc-features-worth-knowing">Features worth knowing</a></li>
+<li><a href="#why-it-is-built-this-way" id="toc-why-it-is-built-this-way">Why it is built this way</a></li>
+<li><a href="#limits" id="toc-limits">Limits</a></li>
+</ul>
+</nav>
+<h1 id="what-they-are-for">What they are for</h1>
+<p>An explanation can be easy to follow and still be gone a week later,
+and a pile of papers, slides and notes gives you no shared picture of
+the subject. These three skills handle both. You <strong>map</strong>
+the sources into one frame and a set of core ideas,
+<strong>learn</strong> those ideas by explanation and by using them,
+come back on later days to <strong>review</strong>, and
+<strong>revise</strong> what you got wrong. Figure 1 shows the parts.
+The <code>learn/</code> folder sits beside your sources.</p>
+<figure>
+<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMzM2IiB3aWR0aD0iNjgwIiBoZWlnaHQ9IjMzNiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIuMyIgZmlsbD0iIzAwMCI+CjxkZWZzPjxtYXJrZXIgaWQ9ImEiIHZpZXdCb3g9IjAgMCA4IDgiIHJlZlg9IjciIHJlZlk9IjQiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj48cGF0aCBkPSJNMCwwIEw4LDQgTDAsOCB6Ii8+PC9tYXJrZXI+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNjgwIiBoZWlnaHQ9IjMzNiIgZmlsbD0iI2ZmZiIvPgo8cmVjdCB4PSIyMzIiIHk9IjgiIHdpZHRoPSIyMTYiIGhlaWdodD0iMjQyIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMC44Ii8+Cjx0ZXh0IHg9IjM0MCIgeT0iMjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj5sZWFybi8gIChwbGFpbiBNYXJrZG93bik8L3RleHQ+CjxsaW5lIHgxPSIyMzIiIHkxPSIzNCIgeDI9IjQ0OCIgeTI9IjM0IiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMC40Ii8+Cjx0ZXh0IHg9IjM0MCIgeT0iNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk1JU1NJT04ubWQsIGluY2x1ZGUudHh0PC90ZXh0Pgo8dGV4dCB4PSIzNDAiIHk9IjU2LjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM0NDQiPmdvYWwsIG1vZGUsIHNvdXJjZSBsaXN0PC90ZXh0Pgo8bGluZSB4MT0iMjMyIiB5MT0iNjEiIHgyPSI0NDgiIHkyPSI2MSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjAuNCIvPgo8dGV4dCB4PSIzNDAiIHk9IjcyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5pbmJveC88L3RleHQ+Cjx0ZXh0IHg9IjM0MCIgeT0iODMuNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzQ0NCI+bmV3IG1hdGVyaWFsPC90ZXh0Pgo8bGluZSB4MT0iMjMyIiB5MT0iODgiIHgyPSI0NDgiIHkyPSI4OCIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjAuNCIvPgo8dGV4dCB4PSIzNDAiIHk9Ijk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5vdmVydmlldy5tZCwgc291cmNlcy5tZDwvdGV4dD4KPHRleHQgeD0iMzQwIiB5PSIxMTAuNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzQ0NCI+dGhlIHBpY3R1cmUsIHBlciBzb3VyY2U8L3RleHQ+CjxsaW5lIHgxPSIyMzIiIHkxPSIxMTUiIHgyPSI0NDgiIHkyPSIxMTUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjQiLz4KPHRleHQgeD0iMzQwIiB5PSIxMjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPm1hcC5tZDwvdGV4dD4KPHRleHQgeD0iMzQwIiB5PSIxMzcuNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzQ0NCI+bm9kZXMsIGxpbmtzLCBzdGF0dXM8L3RleHQ+CjxsaW5lIHgxPSIyMzIiIHkxPSIxNDIiIHgyPSI0NDgiIHkyPSIxNDIiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjQiLz4KPHRleHQgeD0iMzQwIiB5PSIxNTMiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnF1ZXN0aW9ucy5tZDwvdGV4dD4KPHRleHQgeD0iMzQwIiB5PSIxNjQuNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzQ0NCI+b3BlbiBxdWVzdGlvbnM8L3RleHQ+CjxsaW5lIHgxPSIyMzIiIHkxPSIxNjkiIHgyPSI0NDgiIHkyPSIxNjkiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjQiLz4KPHRleHQgeD0iMzQwIiB5PSIxODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmF0dGVtcHRzLm1kPC90ZXh0Pgo8dGV4dCB4PSIzNDAiIHk9IjE5MS41IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjNDQ0Ij53aGF0IHlvdSBhbnN3ZXJlZDwvdGV4dD4KPGxpbmUgeDE9IjIzMiIgeTE9IjE5NiIgeDI9IjQ0OCIgeTI9IjE5NiIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjAuNCIvPgo8dGV4dCB4PSIzNDAiIHk9IjIwNyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+bm9kZXMvLCBub3Rlcy8sIHJlcG9ydHMvIC4uLjwvdGV4dD4KPHRleHQgeD0iMzQwIiB5PSIyMTguNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzQ0NCI+d3JpdHRlbiBvdXRwdXRzPC90ZXh0Pgo8bGluZSB4MT0iMjMyIiB5MT0iMjIzIiB4Mj0iNDQ4IiB5Mj0iMjIzIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMC40Ii8+Cjx0ZXh0IHg9IjM0MCIgeT0iMjM0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5ndWlkZXMvPC90ZXh0Pgo8dGV4dCB4PSIzNDAiIHk9IjI0NS41IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjNDQ0Ij5yZXZpc2lvbiBzZXRzPC90ZXh0Pgo8cmVjdCB4PSI2IiB5PSIyNCIgd2lkdGg9IjE2OCIgaGVpZ2h0PSIyMDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjgiLz4KPHRleHQgeD0iMTQiIHk9IjQxIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJib2xkIj4vYmlnLWxlYXJuLW1hcDwvdGV4dD4KPHRleHQgeD0iMTQiIHk9IjYxLjAiIHRleHQtYW5jaG9yPSJzdGFydCI+cmVhZHM8L3RleHQ+Cjx0ZXh0IHg9IjE0IiB5PSI3NS41IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPiAgeW91ciBzb3VyY2VzLCBpbmJveC8sPC90ZXh0Pgo8dGV4dCB4PSIxNCIgeT0iOTAuMCIgdGV4dC1hbmNob3I9InN0YXJ0Ij4gIE1JU1NJT04ubWQsIGluY2x1ZGUudHh0LDwvdGV4dD4KPHRleHQgeD0iMTQiIHk9IjEwNC41IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPiAgbWFwLm1kIG9uIGFuIHVwZGF0ZTwvdGV4dD4KPHRleHQgeD0iMTQiIHk9IjExOS4wIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPjwvdGV4dD4KPHRleHQgeD0iMTQiIHk9IjEzMy41IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPndyaXRlczwvdGV4dD4KPHRleHQgeD0iMTQiIHk9IjE0OC4wIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPiAgTUlTU0lPTi5tZCwgaW5jbHVkZS50eHQsPC90ZXh0Pgo8dGV4dCB4PSIxNCIgeT0iMTYyLjUiIHRleHQtYW5jaG9yPSJzdGFydCI+ICBvdmVydmlldy5tZCwgc291cmNlcy5tZCw8L3RleHQ+Cjx0ZXh0IHg9IjE0IiB5PSIxNzcuMCIgdGV4dC1hbmNob3I9InN0YXJ0Ij4gIG1hcC5tZCwgcXVlc3Rpb25zLm1kLDwvdGV4dD4KPHRleHQgeD0iMTQiIHk9IjE5MS41IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPiAgaW5ib3gvIChsaW5rZWQgcGFnZXMpPC90ZXh0Pgo8cmVjdCB4PSI1MDYiIHk9IjgiIHdpZHRoPSIxNjgiIGhlaWdodD0iMjQyIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMC44Ii8+Cjx0ZXh0IHg9IjUxNCIgeT0iMjUiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9ImJvbGQiPi9iaWctbGVhcm48L3RleHQ+Cjx0ZXh0IHg9IjUxNCIgeT0iNDUuMCIgdGV4dC1hbmNob3I9InN0YXJ0Ij5yZWFkczwvdGV4dD4KPHRleHQgeD0iNTE0IiB5PSI1OS41IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPiAgTUlTU0lPTi5tZCwgb3ZlcnZpZXcubWQsPC90ZXh0Pgo8dGV4dCB4PSI1MTQiIHk9Ijc0LjAiIHRleHQtYW5jaG9yPSJzdGFydCI+ICBtYXAubWQsIGF0dGVtcHRzLm1kLDwvdGV4dD4KPHRleHQgeD0iNTE0IiB5PSI4OC41IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPiAgcXVlc3Rpb25zLm1kLDwvdGV4dD4KPHRleHQgeD0iNTE0IiB5PSIxMDMuMCIgdGV4dC1hbmNob3I9InN0YXJ0Ij4gIGNpdGVkIHNvdXJjZSBwYWdlczwvdGV4dD4KPHRleHQgeD0iNTE0IiB5PSIxMTcuNSIgdGV4dC1hbmNob3I9InN0YXJ0Ij48L3RleHQ+Cjx0ZXh0IHg9IjUxNCIgeT0iMTMyLjAiIHRleHQtYW5jaG9yPSJzdGFydCI+d3JpdGVzPC90ZXh0Pgo8dGV4dCB4PSI1MTQiIHk9IjE0Ni41IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPiAgYXR0ZW1wdHMubWQsIG1hcC5tZCw8L3RleHQ+Cjx0ZXh0IHg9IjUxNCIgeT0iMTYxLjAiIHRleHQtYW5jaG9yPSJzdGFydCI+ICBxdWVzdGlvbnMubWQsIG5vZGVzLyw8L3RleHQ+Cjx0ZXh0IHg9IjUxNCIgeT0iMTc1LjUiIHRleHQtYW5jaG9yPSJzdGFydCI+ICBub3Rlcy8sIHN1bW1hcmllcy8sPC90ZXh0Pgo8dGV4dCB4PSI1MTQiIHk9IjE5MC4wIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPiAgcmVmZXJlbmNlcy8sIHJlcG9ydHMvLDwvdGV4dD4KPHRleHQgeD0iNTE0IiB5PSIyMDQuNSIgdGV4dC1hbmNob3I9InN0YXJ0Ij4gIGluYm94LyAobmV3IHNvdXJjZXMpPC90ZXh0Pgo8cmVjdCB4PSIxMzIiIHk9IjI4MCIgd2lkdGg9IjQxNiIgaGVpZ2h0PSI1MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjAuOCIvPgo8dGV4dCB4PSIzNDAiIHk9IjI5NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPi9iaWctbGVhcm4tcmV2aXNlPC90ZXh0Pgo8dGV4dCB4PSIzNDAiIHk9IjMxMS4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5yZWFkcyAgTUlTU0lPTi5tZCwgbWFwLm1kLCBhdHRlbXB0cy5tZCwgY2l0ZWQgc291cmNlIHBhZ2VzPC90ZXh0Pgo8dGV4dCB4PSIzNDAiIHk9IjMyNS41IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj53cml0ZXMgIGd1aWRlcy8sIGF0dGVtcHRzLm1kLCBtYXAubWQgKHN0YXR1cyk8L3RleHQ+CjxwYXRoIGQ9Ik0yMzIsOTAgTDE3NCw5MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjAuOCIgbWFya2VyLWVuZD0idXJsKCNhKSIvPgo8cGF0aCBkPSJNMTc0LDE1MCBMMjMyLDE1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjAuOCIgbWFya2VyLWVuZD0idXJsKCNhKSIvPgo8dGV4dCB4PSIyMDMuMCIgeT0iODQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnJlYWQ8L3RleHQ+Cjx0ZXh0IHg9IjIwMy4wIiB5PSIxNDQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPndyaXRlPC90ZXh0Pgo8cGF0aCBkPSJNNDQ4LDkwIEw1MDYsOTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjgiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KPHBhdGggZD0iTTUwNiwxNTAgTDQ0OCwxNTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjgiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KPHRleHQgeD0iNDc3LjAiIHk9Ijg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5yZWFkPC90ZXh0Pgo8dGV4dCB4PSI0NzcuMCIgeT0iMTQ0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj53cml0ZTwvdGV4dD4KPHBhdGggZD0iTTMxMCwyNTAgTDMxMCwyODAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjgiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KPHBhdGggZD0iTTM3MCwyODAgTDM3MCwyNTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjgiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KPHRleHQgeD0iMzA0IiB5PSIyNjkiIHRleHQtYW5jaG9yPSJlbmQiPnJlYWQ8L3RleHQ+Cjx0ZXh0IHg9IjM3NiIgeT0iMjY5IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPndyaXRlPC90ZXh0Pgo8L3N2Zz4K" alt="The three skills pass everything through learn/, so none depends on an earlier chat." />
+<figcaption aria-hidden="true">The three skills pass everything through
+<code>learn/</code>, so none depends on an earlier chat.</figcaption>
+</figure>
+<h1 id="how-to-use-it">How to use it</h1>
+<h2 id="install">Install</h2>
+<p>The skills need Claude Code and Python 3, plus
+<code>poppler-utils</code> to read PDFs, <code>pandoc</code> and
+<code>graphviz</code> for reports, and optionally <a href="https://github.com/CanadaApollo6/omafind"><code>omafind</code></a>
+with its vision model to search scanned pages. Install them with the
+skills they read. <code>-a codex</code> puts <code>unslop</code> where
+<code>big-human-docs</code> looks for it:</p>
+<pre><code>npx skills add sushantpadha/skills -g -a claude-code -s big-learn-map \
+  big-learn big-learn-revise big-human-docs big-report-writing
+npx skills add cursor/plugins -g -a codex -s unslop</code></pre>
+<h2 id="run-the-loop">Run the loop</h2>
+<p>Start Claude Code in the folder that holds your sources. The skills
+run only when you type their names.</p>
+<ol type="1">
+<li><strong>Map.</strong> Type <code>/big-learn-map</code>, optionally
+followed by a folder or your question. It proposes a mission, a mode
+(<code>explore</code> or <code>course</code>), your background, a short
+source list and the workspace location in one message, and you correct
+it. It then reads the sources and returns a one-page overview, a graph
+of the nodes (one idea each), a line per node and the parts it is least
+sure of. Say what is missing or wrong until you approve.</li>
+<li><strong>Learn.</strong> Type <code>/big-learn</code> with a
+question, or alone. Alone, it offers a session you left half done, then
+a due review, then two or three directions with a recommendation,
+including ideas you failed before. You get at most one question per
+message. Figure 2 shows a session.</li>
+<li><strong>Review on a later day.</strong> Type <code>/big-learn</code>
+again. A due review is one new problem that doesn’t name the idea it
+tests. A good answer is logged and rescheduled. A miss gets the idea
+explained from another angle.</li>
+<li><strong>Add material.</strong> Drop files in
+<code>learn/inbox/</code> and type <code>/big-learn-map</code>. It tells
+you in a paragraph what the material changes in the picture, then
+proposes edits to the map for you to approve. Node ids and your progress
+survive.</li>
+<li><strong>Revise.</strong> Type <code>/big-learn-revise</code>,
+optionally with a topic or exam. It states the pattern in your misses
+and asks you the first of 5 to 8 problems. It saves the problems,
+answers and a guide of at most two pages in <code>learn/guides/</code>.
+Try the problems before you read the guide.</li>
+</ol>
+<figure>
+<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMjk2IiB3aWR0aD0iNjgwIiBoZWlnaHQ9IjI5NiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIuMyIgZmlsbD0iIzAwMCI+CjxkZWZzPjxtYXJrZXIgaWQ9ImEiIHZpZXdCb3g9IjAgMCA4IDgiIHJlZlg9IjciIHJlZlk9IjQiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj48cGF0aCBkPSJNMCwwIEw4LDQgTDAsOCB6Ii8+PC9tYXJrZXI+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNjgwIiBoZWlnaHQ9IjI5NiIgZmlsbD0iI2ZmZiIvPgo8cmVjdCB4PSIyMjAiIHk9IjQiIHdpZHRoPSIyNDAiIGhlaWdodD0iMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjgiLz4KPHRleHQgeD0iMzQwIiB5PSIyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UGljayBhIHRvcGljOiB5b3VyIHF1ZXN0aW9uLCBvciB3aGF0J3MgbmV4dDwvdGV4dD4KPHJlY3QgeD0iNiIgeT0iNDgiIHdpZHRoPSIyMTYiIGhlaWdodD0iNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjgiLz4KPHRleHQgeD0iMTE0IiB5PSI2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPmNvdXJzZSBtb2RlPC90ZXh0Pgo8dGV4dCB4PSIxMTQiIHk9Ijc5LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPllvdSBhdHRlbXB0IGEgcHJvYmxlbSBmaXJzdC48L3RleHQ+Cjx0ZXh0IHg9IjExNCIgeT0iOTMuNSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+VGhlIHdvcmRpbmcgaGlkZXMgdGhlIG1ldGhvZC48L3RleHQ+CjxyZWN0IHg9IjIzMiIgeT0iNDgiIHdpZHRoPSIyMTYiIGhlaWdodD0iNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjgiLz4KPHRleHQgeD0iMzQwIiB5PSI2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPmV4cGxvcmUgbW9kZTwvdGV4dD4KPHRleHQgeD0iMzQwIiB5PSI3OS4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5JdCBleHBsYWlucyBmaXJzdCwgYW5kIHN0b3BzIHRvPC90ZXh0Pgo8dGV4dCB4PSIzNDAiIHk9IjkzLjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmFzayB3aGF0IHlvdSB3b3VsZCBleHBlY3QuPC90ZXh0Pgo8cmVjdCB4PSI0NTgiIHk9IjQ4IiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjUyIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMC44Ii8+Cjx0ZXh0IHg9IjU2NiIgeT0iNjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj55b3UgYXNrZWQgZm9yIHR1dG9yPC90ZXh0Pgo8dGV4dCB4PSI1NjYiIHk9Ijc5LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkVpdGhlciBtb2RlLiBJdCBtb3RpdmF0ZXMgZWFjaDwvdGV4dD4KPHRleHQgeD0iNTY2IiB5PSI5My41IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5zdGVwIGFuZCB3YWl0cyBmb3IgeW91ciBhbnN3ZXIuPC90ZXh0Pgo8cGF0aCBkPSJNMjIwLDE2IEwxMTQsMTYgTDExNCw0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjAuOCIgbWFya2VyLWVuZD0idXJsKCNhKSIvPgo8cGF0aCBkPSJNMzQwLDI4IEwzNDAsNDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjgiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KPHBhdGggZD0iTTQ2MCwyMCBMNTY2LDIwIEw1NjYsNDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjgiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KPHJlY3QgeD0iMjMyIiB5PSIxMzYiIHdpZHRoPSIyMTYiIGhlaWdodD0iMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIwLjgiLz4KPHRleHQgeD0iMzQwIiB5PSIxNTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj5FeHBsYWluPC90ZXh0Pgo8dGV4dCB4PSIzNDAiIHk9IjE2NyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+b3BlbiBjaXRlZCBwYWdlcywgb25lIGlkZWE8L3RleHQ+CjxwYXRoIGQ9Ik0zNDAsMTAwIEwzNDAsMTM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMC44IiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CjxwYXRoIGQ9Ik01NjYsMTAwIEw1NjYsMTU1IEw0NDgsMTU1IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMC44IiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CjxwYXRoIGQ9Ik0xNTAsMTAwIEwxNTAsMTIyIEwzMDAsMTIyIEwzMDAsMTM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMC44IiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+Cjx0ZXh0IHg9IjE1NiIgeT0iMTE3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPnN0dWNrLCB3cm9uZywgb3IgImp1c3QgdGVsbCBtZSI8L3RleHQ+CjxyZWN0IHg9IjIzMiIgeT0iMTk0IiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjM4IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMC44Ii8+Cjx0ZXh0IHg9IjM0MCIgeT0iMjEwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+VXNlPC90ZXh0Pgo8dGV4dCB4PSIzNDAiIHk9IjIyNSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+YXBwbHkgaXQgaW4gYSBkaWZmZXJlbnQgc2hhcGU8L3RleHQ+CjxwYXRoIGQ9Ik0zNDAsMTc0IEwzNDAsMTk0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMC44IiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CjxyZWN0IHg9IjIzMiIgeT0iMjUyIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjM4IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMC44Ii8+Cjx0ZXh0IHg9IjM0MCIgeT0iMjY4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+UmVjb3JkPC90ZXh0Pgo8dGV4dCB4PSIzNDAiIHk9IjI4MyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+bG9nLCBub2RlIG5vdGUsIHF1ZXN0aW9ucywgY2hlY2s8L3RleHQ+CjxwYXRoIGQ9Ik0zNDAsMjMyIEwzNDAsMjUyIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMC44IiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CjxwYXRoIGQ9Ik02MCwxMDAgTDYwLDI3MSBMMjMyLDI3MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjAuOCIgbWFya2VyLWVuZD0idXJsKCNhKSIvPgo8dGV4dCB4PSI2NiIgeT0iMjY1IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPnNvbGlkIGFuc3dlcjwvdGV4dD4KPHBhdGggZD0iTTQ0OCwyNzEgTDY3OCwyNzEgTDY3OCw5IEw0NjAsOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjAuOCIgbWFya2VyLWVuZD0idXJsKCNhKSIvPgo8dGV4dCB4PSI2NjgiIHk9IjI2NSIgdGV4dC1hbmNob3I9ImVuZCI+bmV4dCB0b3BpYzwvdGV4dD4KPC9zdmc+Cg==" alt="One /big-learn session. The mode only changes how it opens. A solid first attempt skips straight to the record, and a due review is a single problem outside this flow." />
+<figcaption aria-hidden="true">One <code>/big-learn</code> session. The
+mode only changes how it opens. A solid first attempt skips straight to
+the record, and a due review is a single problem outside this
+flow.</figcaption>
+</figure>
+<h1 id="use-cases">Use cases</h1>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 33%" />
+<col style="width: 45%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Situation</th>
+<th style="text-align: left;">What to type</th>
+<th style="text-align: left;">What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Exploring papers, docs, code</td>
+<td style="text-align: left;"><code>/big-learn-map &lt;your question&gt;</code>,
+choose <code>explore</code></td>
+<td style="text-align: left;">A frame across the sources, with
+disagreements and gaps listed as open questions</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Taking a course</td>
+<td style="text-align: left;"><code>/big-learn-map</code>, choose
+<code>course</code></td>
+<td style="text-align: left;">Nodes from the syllabus, then problems
+that you attempt first</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">A new paper arrives</td>
+<td style="text-align: left;">Put it in <code>learn/inbox/</code>, then
+<code>/big-learn-map</code></td>
+<td style="text-align: left;">What it supports, contradicts or
+reframes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">You want to be walked there</td>
+<td style="text-align: left;"><code>/big-learn &lt;topic&gt;, tutor style</code></td>
+<td style="text-align: left;">A conversation that motivates each step,
+ending in a problem</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">You know some of it already</td>
+<td style="text-align: left;"><code>/big-learn place me</code></td>
+<td style="text-align: left;">Three to five problems, easy to hard, with
+no teaching until the last</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">You need a document</td>
+<td style="text-align: left;"><code>/big-learn write a report on &lt;topic&gt;</code></td>
+<td style="text-align: left;"><code>learn/reports/&lt;topic&gt;.html</code>
+with figures and citations</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">An exam</td>
+<td style="text-align: left;"><code>/big-learn-revise &lt;exam&gt;, final assessment</code></td>
+<td style="text-align: left;">Every node in scope, mixed, no hints, and
+what is still weak</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A scanned book or handwritten slides</td>
+<td style="text-align: left;">List it in <code>include.txt</code> or put
+it in <code>inbox/</code>, then run as usual</td>
+<td style="text-align: left;">Short scans are read as images. Long ones
+get a page index to search</td>
+</tr>
+</tbody>
+</table>
+<h1 id="features-worth-knowing">Features worth knowing</h1>
+<h2 id="modes-are-not-styles">Modes are not styles</h2>
+<p>A <strong>mode</strong> is a property of the workspace, set in
+<code>MISSION.md</code>, and decides who goes first. A
+<strong>style</strong> is how explanations are written. What you ask for
+in the moment beats the mode.</p>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 43%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Choices</th>
+<th style="text-align: left;">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Mode</td>
+<td style="text-align: left;"><code>explore</code> for scattered or
+changing material</td>
+<td style="text-align: left;">It explains first, then has you use the
+idea</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>course</code> for a settled syllabus
+with problems</td>
+<td style="text-align: left;">You attempt first</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Style</td>
+<td style="text-align: left;"><code>professor</code>, the default</td>
+<td style="text-align: left;">Connected textbook prose, result and
+reasons</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>tutor</code>, only when you ask, for
+that topic</td>
+<td style="text-align: left;">Starts from the problem, lets you guess,
+follows wrong guesses until they break</td>
+</tr>
+</tbody>
+</table>
+<h2 id="statuses-and-review-dates">Statuses and review dates</h2>
+<p>A node starts <code>untested</code> and becomes <code>seen</code>
+once explained. An unaided answer makes it <code>passed</code>, and
+another on a later day makes it <code>mastered</code>. A hinted, failed
+or told answer makes it <code>failed</code>, even if it was mastered.
+Hearing an idea explained, or solving it once, brings a review in 2
+days. Successes on later days stretch that to 7, 21 and then 60, and a
+miss brings it back to 2. Guesses during an explanation aren’t
+logged.</p>
+<h2 id="outputs-citations-and-your-files">Outputs, citations and your
+files</h2>
+<p>Ask for notes, a summary, reference notes, a report or an interactive
+walkthrough, each saved under <code>learn/</code>. Claims that carry
+weight cite a page, a section heading or a line range. Anything from the
+model’s own knowledge is marked “not from your sources”, and its own
+reasoning “my inference”. Your notes are read as evidence of what you
+think and are edited only if you ask. AI-written files are treated as
+leads, so their claims are traced to a primary source before being
+taught.</p>
+<h2 id="models">Models</h2>
+<p>The skills suggest a switch once per topic: Claude Opus for maps,
+analogies and visual explainers, GPT Astra for formal proofs and
+counterexamples, and Claude Sonnet for quick questions. Open the same
+folder with the other model and run the same skill. When you stop
+midway, a <code>Resume:</code> line in the questions file marks the next
+step.</p>
+<h1 id="why-it-is-built-this-way">Why it is built this way</h1>
+<p><strong>The map comes first</strong> because each source can be read
+alone, and what is missing is the frame that makes them one subject. It
+also gives every later answer a node to be recorded against.</p>
+<p><strong>The frame is tested by prediction</strong> because a summary
+can sound right while explaining nothing. From the frame alone, the
+agent predicts the main design decisions of two sources, or a lecture’s
+main theorem, and any surprise shows what the frame lacks.</p>
+<p><strong>Practice changes the problem’s shape</strong> because an
+exercise that matches the explanation with the names swapped tests
+copying.</p>
+<p><strong>Three skills share one plain-Markdown folder</strong> because
+mapping, learning and revising happen on different days, often on
+different models. The files carry the state, you can read and edit them,
+and a script (<code>learn.py</code>) keeps statuses and dates so the
+model doesn’t have to.</p>
+<p><strong>There is no setup skill</strong> since the map always comes
+first and can ask the setup questions itself.</p>
+<p><strong>Only scans are embedded</strong> because text can be searched
+and cited by page directly. A scan has none, so its pages are indexed as
+images, at about a second a page on a laptop CPU.</p>
+<h1 id="limits">Limits</h1>
+<ul>
+<li><strong>Retention is untested.</strong> Nobody has checked whether
+you remember more after weeks. Interactive walkthroughs are untested
+too.</li>
+<li><strong>Evaluation is thin.</strong> The latest runs, one each on
+Sonnet over an automata course, passed every check: map 10/10, teaching
+15/15, revision 13/13, report 14/14. Scripts and a Sonnet grader did the
+checking. The GPU-papers case hasn’t been re-run since the latest
+changes.</li>
+<li><strong>Big maps cost real money.</strong> On an earlier version, an
+Opus run on the GPU papers (a map, two questions and a new paper) took
+about 9 minutes and cost about $12 at API prices.</li>
+<li><strong>No reminders.</strong> Reviews appear only when you run
+<code>/big-learn</code>.</li>
+<li><strong>Page search can miss.</strong> It always returns five pages,
+relevant or not. In one test on 26 textbook pages, the right one was
+among them for all 11 queries and first for 8.</li>
+<li><strong>Text extraction loses layout.</strong> Superscripts flatten
+and diagrams drop out, so check formulas against the page itself.</li>
+<li><strong>The record rests on the model’s judgement</strong> of your
+answers, so say so when you think it graded you wrongly.</li>
+</ul>
+</body>
+</html>

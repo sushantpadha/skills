@@ -68,6 +68,8 @@ Run `/setup-matt-pocock-skills` once if the repo needs Matt's tracker and doc la
 
 ### Learning
 
+The [guide](docs/big-learn-guide.html) covers how to use these skills, how they are designed and what their limits are. Download it to view it, since GitHub shows HTML as code.
+
 These skills work for a course and for scattered research material, such as papers, docs, code and my own notes.
 
 1. Run `/big-learn-map` in the folder, on my strongest model. The first run asks what I want to understand, which sources to read and whether I'm exploring or taking a course. It then reads the sources, writes a one-page overview, drafts a map of the core ideas and waits for my approval.
