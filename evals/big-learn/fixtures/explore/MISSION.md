@@ -11,7 +11,7 @@ I know the pieces from papers, docs and my own experiments, but they are scatter
 - Predict how a system behaves on a workload before I read its results.
 - Place a new paper in the picture within an evening.
 
-## Style
+## Mode
 explore
 
 ## Background

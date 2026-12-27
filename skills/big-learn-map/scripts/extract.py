@@ -165,7 +165,9 @@ def sources(root, workspace):
     # Dot folders are how the owner hides material from us.
     found = {p for p in found if workspace not in p.parents
              and not any(part.startswith(".") for part in p.relative_to(root).parts)}
-    return sorted(found | {p for p in (workspace / "inbox").rglob("*") if p.is_file()})
+    inbox = workspace / "inbox"
+    return sorted(found | {p for p in inbox.rglob("*") if p.is_file()
+                           and not any(part.startswith(".") for part in p.relative_to(inbox).parts)})
 
 
 def describe(e):
@@ -174,6 +176,8 @@ def describe(e):
     size = {"pdf": lambda: f"{e['pages']} pages, {e['kept']} kept", "html": lambda: f"{len(e['sections'])} sections",
             "file": lambda: f"{e['lines']} lines, read in place"}[e["kind"]]()
     size += f", {e['words']} words"
+    if e["kind"] == "pdf" and e["words"] < 20 * e.get("kept", e["pages"]):
+        size += ", mostly images, so read it as a scan"
     if e.get("figures") and e["words"] <= LONG:
         size += f", figures {e['figures']}"
     return size + (", REFERENCE" if e["words"] > LONG else "")

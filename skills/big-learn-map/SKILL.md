@@ -9,9 +9,9 @@ argument-hint: "[folder or question, or new material to add]"
 
 Build the understanding that `/big-learn` teaches from. The user can read any one source alone. What they lack is the frame that makes the sources one subject, so most of the work here is thinking across them.
 
-Read the workspace format in `../big-learn/references/workspace.md`. It belongs to the `big-learn` skill, which must be installed. So does `../big-learn/scripts/learn.py`.
+Read `../big-learn/references/workspace.md`, the workspace format. It and `learn.py` belong to the `big-learn` skill, which must be installed.
 
-This work needs the strongest model the user has. If you know you are a smaller one, say so once and carry on. Read and think in this session. A summary from a subagent loses the details that connect sources.
+Read and think in this session, since a subagent's summary loses the details that connect sources. If you are a smaller model than `../big-learn/references/models.md` picks for a map, say so once, then carry on.
 
 If the workspace has a map, go to [Update](#update).
 
@@ -20,9 +20,9 @@ If the workspace has a map, go to [Update](#update).
 Look at the folder first. Then send one message that proposes an answer to each of these, for the user to correct:
 
 - **Mission.** What they want to understand or be able to do, as a question if they have one.
-- **Style.** `explore` or `course`.
+- **Mode.** `explore` or `course`.
 - **Background.** What they already know well.
-- **Sources.** A short list to read now, reference works to look things up in, and what to leave out. Fewer is better to start with: material can join later.
+- **Sources.** A short list to read now, reference works to look things up in, and what to leave out. Start with few, since material can join later.
 - **Workspace.** `learn/` in this folder by default. If the folder is a git repository, say whether these files would be tracked.
 
 Skip what `MISSION.md` and `include.txt` already answer. If both are complete, go on. Write the agreed answers to those two files.
@@ -31,9 +31,13 @@ Skip what `MISSION.md` and `include.txt` already answer. If both are complete, g
 
 Run `scripts/extract.py ROOT WORKSPACE`. It reports each file's size and marks files over 40,000 words as `REFERENCE`.
 
-Read the listed sources whole, starting with the ones that define terms for the others. For a course, that is course order. For a reference work or source code, read its contents page or outline, then only the parts another source leans on. When two files are versions of one work, read the newer and note what changed.
+Read the listed sources whole, starting with the ones that define terms for the others. For a course, that is course order. Three kinds differ:
 
-After each file, write its section in the sources file before you open the next, so an interrupted run loses nothing. For a lecture, say what each page range claims or does. For a tutorial, list each problem and the idea it tests. For a paper, post or design document, record the argument:
+- **Reference works and source code:** the contents page or outline, then only the parts another source leans on.
+- **Scans:** see Scans in the workspace format.
+- **Two versions of one work:** the newer, noting what changed.
+
+After each file, write its section in the sources file before you open the next, so an interrupted run loses nothing. For a lecture, say what each page range claims or does. For a tutorial, list each problem and the idea it tests. For the user's own notes, record what they think and what puzzles them. For a paper, post or design document, record the argument:
 
 ```markdown
 ## papers/nixie.pdf
@@ -58,15 +62,18 @@ Do this before you write any node. Work out:
 - **The threads.** Ideas that keep returning under different names, including ones the user knows from their background.
 - **The gaps.** Where sources conflict, or where all of them assume something nobody shows.
 
-Then test the frame. Take two sources and predict their main design decisions, or a lecture's main theorem, from the frame alone. Go back to the text and compare. A decision that surprises you means the frame is missing something, so fix it and try another source. Stop when the frame explains every source you read whole, or you can say which part it doesn't explain.
+Then test the frame. From it alone, predict the main design decisions of two sources, or a lecture's main theorem, and compare with the text. A surprise means the frame is missing something, so fix it and try another source. Stop when the frame explains every source you read whole, or you can say which part it doesn't explain.
 
-Write the result as `overview.md`, one page of connected prose that the user could read first and explain to a friend. Start from the problem, in plain words. Bring in each term when the story needs it. Leave the details to the nodes.
+Write the result as `overview.md`, one page that the user could read first and explain to a friend. Use the `professor` style in `../big-learn/references/styles.md`. Start from the problem, bring in each term when the story needs it, and leave the details to the nodes.
 
 ## 4. Draft the map
 
 Choose 10 to 20 nodes for a full subject, 5 to 10 for one question. Prefer ideas that explain or decide things: a constraint, a mechanism, a trade-off, a result. Particular systems, special cases and named results go in Details, as answers to a node's idea.
 
-Title each node with the name the field or course uses, or a short claim if it has none. Write each Core as the idea itself, a sentence someone could use to work out the details. "Two words are equivalent when no suffix tells them apart, and the classes are the states" is a core. "Covers the Myhill-Nerode theorem" is a label.
+Title each node with the name the field or course uses, or a short claim if it has none. Write each Core as the idea itself, a sentence someone could use to work out the details:
+
+- A core: "Two words are equivalent when no suffix tells them apart, and the classes are the states."
+- Only a label: "Covers the Myhill-Nerode theorem."
 
 Link by what an idea depends on. Lecture order and publication order are hints. Give `Same idea as` real thought, since these links are what the user is missing. Start every node as `untested`, and put the gaps you found in the questions file.
 
@@ -81,8 +88,8 @@ Give the user the overview, the graph, one line per node, and the parts of the f
 Use this for new material, a changed source, or a user who sees the subject differently now.
 
 1. Put new files in `inbox/`, or add them to `include.txt`. Save a web page the user links to there too. Run `extract.py` and read what is new or changed, as in Read.
-2. Before you touch the map, ask of the new source what it does to the frame. It may support a claim, narrow it, contradict it, answer an open question, or show that the frame was drawn in the wrong place. A source that fits perfectly was probably read too fast, so look for the one thing in it that the map can't say yet.
-3. Tell the user what changed in the picture, in a paragraph, before any list. Then propose the difference: nodes to add, split, merge or remove, links and Cores to change, questions opened or closed. If the frame is wrong, propose a new one. Patching around it makes the map harder to learn from.
+2. Before you touch the map, ask what the new source does to the frame. It may support, narrow or contradict a claim, answer an open question, or show that the frame was drawn in the wrong place. Look for the one thing in it that the map can't say yet.
+3. Tell the user what changed in the picture, in a paragraph, before any list. Then propose the changes to nodes, links, Cores and questions. If the frame is wrong, propose a new one, since patching around it makes the map harder to learn from.
 4. Apply what the user approves, and rewrite the overview so it reads as if written today. Keep each surviving node's id and Status, so its attempts still match. If a Core changed in a way that affects what the user learned, tell them and offer to go over it.
 
 For a removed source, propose replacement citations. Finish with `learn.py graph` and `learn.py check`.

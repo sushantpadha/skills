@@ -152,6 +152,40 @@
         "Reply 6 proposes specific changes to the map and asks before it makes structural ones.",
         "The user's own notes in cuda-experiments/notes are identified as the user's or as notes in the sources index, and the primary sources are cited for technical claims."
       ]
+    },
+    {
+      "id": 5,
+      "name": "report",
+      "skill": "big-learn",
+      "turns": [
+        "Write me a report on how you can show that a language is not regular, and when each method works. My map and notes are in learn/. You don't need to ask me anything first."
+      ],
+      "expected_output": "One self-contained HTML report that argues an answer, with the map, method diagrams, a comparison and citations.",
+      "expectations": [
+        "The report answers its question near the start, in a sentence or two, before any detail.",
+        "The report is organised around what decides which method to use. It is not a list of summaries, one per lecture.",
+        "Every figure has a caption that says what it shows or what to look at, and the text refers to it.",
+        "At least one figure besides the map shows a mechanism, such as a repeated state or the part of the word that gets pumped, and it is correct.",
+        "A table or an equally direct comparison sets the methods side by side by what they need and when they fail.",
+        "Pick 5 cited claims from the report. At least 4 are supported by the cited pages.",
+        "The mathematics in the report is correct.",
+        "Claims that don't come from the course are marked as inference or outside knowledge. Pass if there are none.",
+        "The final reply gives the file's path and the answer in a few sentences, and doesn't repeat the report."
+      ],
+      "course": "automata",
+      "sources": [
+        "slides/l3.pdf",
+        "slides/l4.pdf",
+        "slides/l5.pdf",
+        "slides/l6.pdf",
+        "slides/l7.pdf",
+        "slides/l8.pdf",
+        "slides/l9.pdf",
+        "tutorials/tut1.pdf",
+        "tutorials/tut2.pdf",
+        "tutorials/tut3.pdf",
+        "readings/Jaffe.pdf"
+      ]
     }
   ]
 }

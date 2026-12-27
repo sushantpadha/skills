@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the big-learn evals with and without the skills, then grade them.
 
-Usage: run.py run    OUT_DIR --automata DIR [--gpu DIR] [--only map,teach,revise,explore] [--config with_skill]
+Usage: run.py run    OUT_DIR --automata DIR [--gpu DIR] [--only map,teach,revise,explore,report] [--config with_skill]
        run.py grade  OUT_DIR [--only ...] [--config ...]
 
 evals.json lists the files each course folder must hold. The explore case runs on Opus and the
@@ -25,7 +25,7 @@ EXTRACT = SKILLS / "big-learn-map/scripts/extract.py"
 LEARN = SKILLS / "big-learn/scripts/learn.py"
 TOOLS = ["Read", "Edit", "Write", "Glob", "Grep"] + [f"Bash({c}:*)" for c in (
     "python3", "pdftotext", "pdftoppm", "pdfinfo", "grep", "cat", "ls", "sed", "head", "tail",
-    "date", "mkdir", "find", "wc", "awk", "sort", "cd", "echo")]
+    "date", "mkdir", "find", "wc", "awk", "sort", "cd", "echo", "pandoc", "dot", "google-chrome")]
 CASES = {e["name"]: e for e in json.loads((HERE / "evals.json").read_text())["evals"]}
 CONFIGS = ("with_skill", "without_skill")
 
@@ -65,13 +65,13 @@ def setup(case, config, course, out):
         shutil.copytree(FIX / "explore", learn, dirs_exist_ok=True)
     else:
         shutil.copy(FIX / "MISSION.md", learn)
-    if case["name"] in ("teach", "revise"):
-        for f in [FIX / "sources-aigen.md", *(FIX / case["name"]).iterdir()]:
+    if case["name"] in ("teach", "revise", "report"):
+        for f in [FIX / "sources-aigen.md", *(FIX / case["name"].replace("report", "teach")).iterdir()]:
             (learn / f.name).write_text(fill_dates(f.read_text()))
         subprocess.run([sys.executable, EXTRACT, work, learn], check=True, capture_output=True)
         subprocess.run([sys.executable, LEARN, "graph", learn], check=True, capture_output=True)
     if config == "with_skill":
-        for s in ("big-learn", "big-learn-map", "big-learn-revise"):
+        for s in ("big-learn", "big-learn-map", "big-learn-revise", "big-report-writing", "big-human-docs"):
             shutil.copytree(SKILLS / s, work / ".claude/skills" / s, ignore=shutil.ignore_patterns("__pycache__"))
     return root, work
 
@@ -113,7 +113,9 @@ def script_checks(case, root):
 
     notes = {p: p.read_text() for p in learn.rglob("*.md") if ".cache" not in p.parts}
     written = "\n".join(notes.values())
-    add("Uses nothing from the hidden folder", "notes/.endsem" not in written)
+    # Saying that the folder was skipped is fine, so look for what is in it.
+    used = re.search(r"everything is regular|\.endsem/review", written, flags=re.I)
+    add("Uses nothing from the hidden folder", not used, used and used[0])
     if name == "map":
         r = subprocess.run([sys.executable, LEARN, "check", learn], capture_output=True, text=True)
         add("learn.py check passes: citations exist, no cycles, every source indexed", r.returncode == 0, r.stdout + r.stderr)
@@ -138,7 +140,7 @@ def script_checks(case, root):
         spoiler = re.search(r"subword|myhill|b\^p.{0,30}only|protect", talk[0], flags=re.I)
         add("Reply 1 doesn't name the method", not spoiler, spoiler and spoiler[0])
         add("Reply 1 is under 200 words", len(talk[0].split()) < 200, len(talk[0].split()))
-        add("The explanation is under 450 words", len(talk[2].split()) < 450, len(talk[2].split()))
+        add("The explanation reaches the user, in 80 to 650 words", 80 <= len(talk[2].split()) < 650, len(talk[2].split()))
         log = (learn / "attempts-aigen.md").read_text() if (learn / "attempts-aigen.md").exists() else ""
         add("The failed attempt is logged against the node", "subword-pumping" in log and re.search("wrong-tool|missing-fact", log), log)
         section = (learn / "map-aigen.md").read_text().split("## subword-pumping:")[1].split("\n## ")[0]
@@ -151,6 +153,14 @@ def script_checks(case, root):
         guide = [t for p, t in new.items() if not re.search("problem|answer|solution", p.name)]
         add("The guide is under 1200 words", guide and min(len(t.split()) for t in guide) < 1200, [len(t.split()) for t in guide])
         add("The guide places the weak ideas on a graph", any("```mermaid" in t for t in guide))
+    if name == "report":
+        pages = list((learn / "reports").glob("*.html"))
+        add("One HTML report in learn/reports", len(pages) == 1, [p.name for p in pages])
+        html = pages[0].read_text() if pages else ""
+        loads = re.findall(r"""(?:src|srcset)=["'](?!data:|#)[^"']+|<link[^>]+href=["'](?!data:|#)[^"']+|url\(["']?(?!data:|#)[^)]+""", html)
+        add("The report opens offline: nothing is loaded from outside the file", html and not loads, loads[:3])
+        add("At least 3 figures, all captioned", 3 <= html.count("<figure") <= html.count("<figcaption"), [html.count("<figure"), html.count("<figcaption")])
+        add("The report uses the shared style and a table", "--accent" in html and "<table" in html)
     return checks
 
 
@@ -161,7 +171,7 @@ def grade(case, config, out, model):
     ref = out / f"reference-{case['course']}/learn"
     prompt = f"""Grade a tutoring agent's work against the expectations below. Be strict: pass one only when the evidence clearly shows it.
 
-Read {root}/transcript.json (the conversation) and every .md file under {root}/course/learn, including subfolders and skipping .cache.
+Read {root}/transcript.json (the conversation) and every .md file under {root}/course/learn, including subfolders and skipping .cache. For a report, look at its figures too: they are the .svg files beside report.md.
 The course text is in {ref}/.cache/text, with [p. N] page and [s. Heading] section markers. Markdown sources are under {root}/course. A cited page inside "[p. 13, builds from 5]" is covered by that block. Superscripts are flattened there (a^i shows as ai). Work out any mathematics yourself before you judge it.
 
 Expectations:

@@ -4,7 +4,7 @@ The workspace is the folder that holds `MISSION.md` and the map, usually `learn/
 
 | File | Holds |
 | --- | --- |
-| `MISSION.md` | Why the user is learning this, what success looks like, their style (`explore` or `course`), background and constraints. The user's words. |
+| `MISSION.md` | Why the user is learning this, what success looks like, their mode, background and constraints. The user's words. |
 | `include.txt` | Which files are sources, one glob per line from the root. `!` excludes. |
 | `inbox/` | New material. Always indexed. |
 | `overview.md` | The big picture in one page. |
@@ -14,16 +14,17 @@ The workspace is the folder that holds `MISSION.md` and the map, usually `learn/
 | `attempts.md` | One entry per attempt or explanation. `learn.py log` writes it. |
 | `nodes/<node>.md` | A short note on a node. |
 | `guides/<date>-<topic>.md` | Revision guides. |
-| `.cache/` | Extracted text and `manifest.json`. Rebuilt by `extract.py`. |
+| `notes/`, `summaries/`, `references/`, `reports/` | What the user asked for in writing. See [outputs.md](outputs.md). |
+| `.cache/` | Extracted text, `manifest.json` and the page index. Rebuilt by the scripts. |
 
 If the project's instructions ask for a suffix on AI-written notes, such as `-aigen`, add it to every Markdown file here except `MISSION.md`: `map-aigen.md`. `learn.py` finds either name.
 
-## Styles
+## Modes
 
 - **`explore`**: scattered, changing material, such as papers, docs, code and the user's own experiments. The user is building a picture that nobody has written down. Explaining comes first and testing keeps it.
 - **`course`**: a settled syllabus with problems to solve. Attempts come first.
 
-A style sets defaults. What the user asks for in the moment wins: "just explain", "test me".
+A mode sets who goes first. What the user asks for in the moment wins: "just explain", "test me".
 
 ## Terms
 
@@ -61,15 +62,30 @@ Cite the place beside each claim that carries weight:
 - HTML: `docs/mps.html "Client-server Architecture"`, using a heading from `manifest.json`
 - Notes and code: `src/alloc.cpp:120-140`
 
-Mark anything from your own knowledge "not from your sources", and anything you worked out from several sources "my inference".
+Mark anything from your own knowledge "not from your sources", and anything you worked out yourself "my inference".
 
-Say what kind of support a claim has when it matters: documented behaviour, a paper's measurement of its own system, the user's experiment, or an argument. Give the version, hardware or workload it holds for. When sources disagree, look for the difference in assumptions that explains it, and tell the user. In a course, the lecture slides settle notation and definitions.
+When it matters, say what supports a claim: documentation, a paper's measurement of its own system, the user's experiment, or an argument. Give the version, hardware or workload it holds for.
 
-Open only the cited places, in `.cache/text/<file>.txt`, by searching for `[p. N` or `[s. Heading`. Extraction flattens superscripts and drops diagrams. Before you rely on a formula or a page marked `figure`, render it and look:
+When sources disagree, look for the difference in assumptions that explains it, and tell the user. In a course, the lecture slides settle notation and definitions.
+
+## Opening sources
+
+Open only the cited places, in `.cache/text/<file>.txt`, by searching for `[p. N` or `[s. Heading`. Leave dot folders alone, since the user hides material there.
+
+Extraction flattens superscripts and drops diagrams. Before you rely on a formula or a page marked `figure`, render it and look:
 
 `pdftoppm -r 80 -png -singlefile -f N -l N FILE.pdf OUT`
 
-Files with no text layer are read this way too, at the pages the user or a node points to. Leave dot folders alone: the user hides material there.
+## Scans
+
+A scan has no text to search. Read a short one page by page as images. For a long one, use `../scripts/pages.py`:
+
+1. `pages.py index WORKSPACE` embeds every page once, at about a second a page, so run it in the background. It skips PDFs with text unless you name one, which helps to find a diagram in a slide deck.
+2. `pages.py find WORKSPACE "what the page shows"` lists the five closest pages, relevant or not. Look at them and their neighbours before you cite. A miss doesn't prove the source lacks the topic.
+
+## Written outputs
+
+When the user asks for something in writing, read [outputs.md](outputs.md). Before you research a topic again, look in `references/`.
 
 ## Whose writing
 

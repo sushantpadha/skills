@@ -1,0 +1,32 @@
+:root { --ink: #1c1c22; --muted: #5d5d68; --line: #d9d9e0; --paper: #fff; --accent: #483e8c; --tint: #f4f3fa; }
+html { background: var(--paper); color: var(--ink); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+body { max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+h1, h2, h3, figcaption, caption, table, nav { font-family: Helvetica, Arial, sans-serif; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .4rem; }
+h2 { font-size: 1.3rem; margin: 2.8rem 0 .6rem; }
+h3 { font-size: 1.05rem; margin: 1.8rem 0 .4rem; }
+.subtitle, .date { color: var(--muted); margin: 0; }
+nav#TOC { font-size: .9rem; margin: 2rem 0; padding: .8rem 1.2rem; background: var(--tint); }
+nav#TOC ul { list-style: none; margin: 0; padding: 0; }
+nav#TOC ul ul { padding-left: 1rem; }
+a { color: var(--accent); }
+body { counter-reset: fig; }
+figure { margin: 2rem 0; counter-increment: fig; }
+figcaption::before { content: "Figure " counter(fig) ". "; color: var(--ink); }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+/* {.wide} lets a figure run past the text on a large screen. */
+@media (min-width: 70rem) { figure:has(.wide) { margin-inline: -9rem; } figure:has(.wide) figcaption { margin-inline: 9rem; } }
+figcaption, caption { font-size: .88rem; line-height: 1.45; color: var(--muted); text-align: left; margin-top: .7rem; }
+caption { caption-side: top; margin-bottom: .5rem; }
+table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .9rem; margin: 1.8rem 0; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .8rem .45rem 0; }
+thead tr { border-block: 1.5px solid var(--ink); }
+tbody tr { border-bottom: 1px solid var(--line); }
+tbody tr:last-child { border-bottom: 1.5px solid var(--ink); }
+code { font-size: .88em; }
+pre { overflow-x: auto; padding: .8rem 1rem; background: var(--tint); line-height: 1.4; }
+math[display="block"] { overflow: auto hidden; margin: 1.2rem 0; }
+/* ::: idea holds a principle. ::: open holds something unsettled. */
+.idea, .open { margin: 1.5rem 0; padding: .1rem 1.1rem; background: var(--tint); }
+.open { background: none; border: 1px dashed var(--muted); }
+@media print { body { max-width: none; padding: 0; } nav#TOC { display: none; } figure, table { break-inside: avoid; } }

@@ -3,6 +3,8 @@
 
   learn.py check WS                 report broken nodes, prerequisites and citations
   learn.py graph WS                 redraw the Mermaid graph from the node sections
+                                    (--svg FILE also draws it for a report with Graphviz,
+                                    and --node a,b,c draws only those nodes)
   learn.py next WS                  pick what to do now: reviews, failed nodes, new nodes, open questions
   learn.py gaps WS                  count failures by node, question style and failure type
   learn.py log WS --node ID --question Q --source S --style ... --result ... [--type ... --why ...]
@@ -15,7 +17,9 @@ next and log take --date YYYY-MM-DD (default today).
 import argparse
 import json
 import re
+import subprocess
 import sys
+import textwrap
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
@@ -172,10 +176,31 @@ def draw(path, nodes):
     path.write_text(text)
 
 
-def graph(ws, _):
+def svg(nodes, out):
+    """Draw the map with Graphviz: solid arrows for Needs, dashed lines for Same idea as."""
+    text = lambda s: '"' + "\\n".join(textwrap.wrap(s.replace("\\", "/").replace('"', "'"), 24)) + '"'
+    lines = ['digraph { bgcolor=transparent; ranksep=0.45; nodesep=0.3;',
+             'node [shape=box, style=filled, fillcolor=white, penwidth=0.6, fontname=Helvetica, fontsize=11];',
+             'edge [penwidth=0.6, arrowsize=0.6];']
+    lines += [f'"{n}" [label={text(d["title"])}, fillcolor="{COLORS.get(d["status"], "white")}"];'
+              for n, d in nodes.items()]
+    lines += [f'"{need}" -> "{n}";' for n, d in nodes.items() for need in d["needs"] if need in nodes]
+    pairs = {tuple(sorted((n, s))) for n, d in nodes.items() for s in d["same"] if s in nodes}
+    lines += [f'"{a}" -> "{b}" [dir=none, style=dashed, constraint=false];' for a, b in sorted(pairs)]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["dot", "-Tsvg", "-o", str(out)], input="\n".join(lines) + "}", text=True, check=True)
+
+
+def graph(ws, args):
     path, nodes = load(ws)
     draw(path, nodes)
     print(f"redrew {path}")
+    if args.svg:
+        wanted = args.node.split(",") if args.node else list(nodes)
+        if missing := [n for n in wanted if n not in nodes]:
+            sys.exit(f"no node {', '.join(missing)}")
+        svg({n: nodes[n] for n in nodes if n in wanted}, args.svg)
+        print(f"wrote {args.svg}")
 
 
 def unlocks(nodes, n):
@@ -304,6 +329,7 @@ def main():
     p.add_argument("command", choices=["check", "graph", "next", "gaps", "log"])
     p.add_argument("workspace", type=Path)
     p.add_argument("--date", default=date.today().isoformat(), type=lambda s: date.fromisoformat(s).isoformat())
+    p.add_argument("--svg", type=Path)
     p.add_argument("--node")
     p.add_argument("--question")
     p.add_argument("--source")

@@ -74,6 +74,11 @@ These skills work for a course and for scattered research material, such as pape
 2. Run `/big-learn` with a question, or with nothing to see what to do next. When I'm exploring, it explains first and has me use the idea as we talk. In a course, I attempt a problem first.
 3. Drop new material in `learn/inbox/` and run `/big-learn-map` again. It tells me what the material changes before it edits the map.
 4. Run `/big-learn-revise` for a guide and problem set built from my logged gaps.
+5. Ask `/big-learn` for a report to get one HTML file with the map, diagrams and citations. Notes, summaries and reference notes come out as Markdown.
+
+Explanations read like a mathematics textbook by default (`professor`). Ask for `tutor` on a topic to have each step motivated in conversation. The skills also say when another model suits the task better, from [my own summary](skills/big-learn/references/models.md).
+
+Scanned books and handwritten slides have no text to search, so `big-learn` embeds their pages with my local Omafind. It keeps a separate index in the workspace.
 
 Everything stays in the folder's `learn/` workspace. An idea counts as mastered when I explain it or solve it unaided again on a later day. There is no separate setup skill, because the map always comes first and asks the setup questions itself.
 
@@ -228,7 +233,7 @@ Run it by hand with `scripts/check.sh`.
 
 ### Skill evals
 
-[`evals/big-learn/`](evals/big-learn) tests the learning skills. Three cases use my automata course for mapping, teaching and revising. The fourth uses my GPU papers and notes to map a question, explore it and add a new paper. [`run.py`](evals/big-learn/run.py) copies the material into a scratch folder and plays each case as headless Claude sessions, with or without the skills. `run.py grade` then applies script checks and a Sonnet grader. The material isn't in this repo.
+[`evals/big-learn/`](evals/big-learn) tests the learning skills. Three cases use my automata course for mapping, teaching and revising. A fourth asks for a report on that course. The fifth uses my GPU papers and notes to map a question, explore it and add a new paper. [`run.py`](evals/big-learn/run.py) copies the material into a scratch folder and plays each case as headless Claude sessions, with or without the skills. `run.py grade` then applies script checks and a Sonnet grader. The material isn't in this repo.
 
 ```bash
 python3 evals/big-learn/run.py run OUT_DIR --automata /mnt/data/vault/courses/automata --gpu ~/projects/00-courses/gpu
@@ -266,7 +271,7 @@ In [`skills/`](skills). Every skill I write starts with `big-`, and runs only wh
 | [`big-meta-retro`](skills/big-meta-retro/SKILL.md) | Reviews coding agent sessions and proposes shared and harness-specific setup changes. |
 | [`big-agent-audit`](skills/big-agent-audit/SKILL.md) | Reviews global settings and existing retro reports. Saves a dated review and decision log in the agents notebook. |
 | [`big-learn-map`](skills/big-learn-map/SKILL.md) | Sets up a learning workspace, reads its papers, docs, notes and code, and builds or updates an overview and a map of the core ideas. Needs `poppler-utils`. |
-| [`big-learn`](skills/big-learn/SKILL.md) | Explains and tests ideas from the map, from the principle down. It logs what I've understood and which questions are open. |
+| [`big-learn`](skills/big-learn/SKILL.md) | Explains and tests ideas from the map, from the principle down. It logs what I've understood and which questions are open, and writes reports and notes. Reports need `pandoc` and `graphviz`, and searching scans needs `omafind`. |
 | [`big-learn-revise`](skills/big-learn-revise/SKILL.md) | Finds the pattern in my logged gaps and writes a short guide and a mixed problem set. |
 
 Some of my skills call others. Install these together:
@@ -280,6 +285,7 @@ Some of my skills call others. Install these together:
 | `big-report-retro` | `big-report-setup` |
 | `big-meta-retro` | `big-human-docs`, `unslop` |
 | `big-agent-audit` | `big-human-docs`, `unslop`, `writing-for-agents` (Matt) |
+| `big-learn` | `big-human-docs`, `big-report-writing`, `unslop` |
 | `big-learn-map` | `big-learn` |
 | `big-learn-revise` | `big-learn` |
 

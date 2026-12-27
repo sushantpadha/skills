@@ -6,7 +6,7 @@ Long-term understanding of automata theory. I took the course once and followed 
 ## Success looks like
 - Solve new problems and explain the core ideas unaided, weeks later.
 
-## Style
+## Mode
 course
 
 ## Background
