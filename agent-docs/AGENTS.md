@@ -24,5 +24,5 @@
 
 ## Read when relevant
 
-- Heavy compute, ML, LLM or vision work: `/mnt/data/vault/machine/nvidia-cuda.md`, for the shared models, venv and CUDA toolkit to reuse.
+- Before changing or diagnosing this laptop (OMEN), or looking for where something on it lives (packages, CUDA and ML environments, models, disks, projects, services, scripts, helper repos, toolchains), read `/mnt/data/vault/OMEN/README.md`, then only the file it points to for your task.
 - Orchestrating coding work in T3, or delegating between Claude and Codex: `~/projects/skills/agent-docs/t3-orchestration.md`.
