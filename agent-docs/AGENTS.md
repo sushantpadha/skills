@@ -21,6 +21,7 @@
 - Scale checks to the risk of the change. For visual work, batch fixes between renders.
 - Prefix supported shell commands with `rtk` when installed.
 - For every subagent, select the cheapest capable model when the tool allows it. Ask reviewers for findings with file:line references, in 300 words or fewer.
+- Git auth uses Git Credential Manager with a plaintext store (`credentialStore = plaintext` in `~/dotfiles/git/gitconfig.local`). Push and fetch need no `GPG_TTY` and no `gh auth login`. If git asks for a username, report it instead of logging in with `gh`.
 
 ## Read when relevant
 
