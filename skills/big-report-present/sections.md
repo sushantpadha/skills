@@ -89,7 +89,7 @@ What we concluded, then what the author should do next, most important first, wi
 
 ## Limits
 
-The one home for caveats. For each, give the background to judge it and what it changes about the conclusions. End with open questions.
+The one home for caveats, including the bugs and inconsistencies your review found that bear on a conclusion. For each, give the background to judge it and what it changes about the conclusions. End with open questions.
 
 ## Sources
 

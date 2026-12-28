@@ -41,6 +41,8 @@ th { border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--ink); po
 tbody tr:last-child td { border-bottom: 1.5px solid var(--ink); }
 @media screen and (max-width: 45rem) { table { display: block; overflow-x: auto; } th { position: static; } }
 
+body > :not(nav, .map, #review, script) { zoom: var(--zoom, 1); }
+
 /* ::: grid puts figures or media side by side. */
 .grid { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; align-items: start; font-size: 12px; font-family: "Liberation Sans", Arial, sans-serif; }
 .grid > * { flex: 1 1 200px; margin: 0; min-width: 0; }

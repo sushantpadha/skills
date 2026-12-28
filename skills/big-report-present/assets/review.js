@@ -1,4 +1,4 @@
-// Contents toggle, topic map, copy buttons, review notes, dark mode and <details> handling. No dependencies.
+// Contents toggle, topic map, copy buttons, review notes, dark mode, text size, PDF export and <details> handling. No dependencies.
 (() => {
   const el = (tag, props = {}, ...kids) => {
     const node = Object.assign(document.createElement(tag), props);
@@ -155,6 +155,22 @@
   addEventListener('beforeprint', () => paint(false));
   addEventListener('afterprint', () => paint(dark));
 
+  // Text size scales the report column only. Contents, map and controls stay put.
+  let zoom = 1;
+  try { zoom = Number(localStorage.getItem('zoom')) || 1; } catch {}
+  const size = step => {
+    zoom = Math.min(1.6, Math.max(0.8, Math.round((zoom + step) * 10) / 10));
+    root.style.setProperty('--zoom', zoom);
+    try { localStorage.setItem('zoom', zoom); } catch {}
+  };
+  size(0);
+  const control = (label, title, fn) => {
+    const button = el('button', { type: 'button', textContent: label, title });
+    button.setAttribute('aria-label', title);
+    button.onclick = fn;
+    return button;
+  };
+
   const action = (label, fn) => {
     const button = el('button', { type: 'button', textContent: label });
     button.dataset.label = label;
@@ -174,6 +190,8 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     })));
   toggle.onclick = () => { panel.hidden = !panel.hidden; };
-  document.body.append(el('div', { id: 'review' }, panel, theme, toggle));
+  document.body.append(el('div', { id: 'review' }, panel,
+    control('A-', 'Smaller text', () => size(-0.1)), control('A+', 'Larger text', () => size(0.1)),
+    control('PDF', 'Export to PDF through the print dialog', () => print()), theme, toggle));
   render();
 })();

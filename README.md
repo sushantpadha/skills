@@ -61,7 +61,7 @@ Run `/setup-matt-pocock-skills` once if the repo needs Matt's tracker and doc la
 4. Run `/big-report-writing` in apply spec mode with the audit or feedback file. Recheck repairs with `/big-report-auditing` until tiers 1 and 2 are clear. Ask for a full audit for a verdict on the whole report.
 5. End with `/big-report-retro` to carry author decisions into the project guide and reconcile `PLAN.md`.
 
-When an agent did research outside my domain, I use [`/big-report-present`](skills/big-report-present/SKILL.md) instead. It skips step 1, asks me one round of questions, writes one HTML report in `.scratch/report/` and revises it on my feedback. The page has a topic map, numbered diagrams, collapsible detail, in-page notes I can export and a dark mode that is off by default. Auditing and retro work on it as above.
+When an agent did research outside my domain, I use [`/big-report-present`](skills/big-report-present/SKILL.md) instead. It skips step 1, asks me one round of questions, writes one HTML report in `.scratch/report/` and revises it on my feedback. The page has a topic map, numbered diagrams, collapsible detail, in-page notes I can export, text size and PDF buttons and a dark mode that is off by default. The agent writes it as an independent reviewer and lists the bugs it finds. Auditing and retro work on it as above.
 
 ### Writing
 
