@@ -61,6 +61,8 @@ Run `/setup-matt-pocock-skills` once if the repo needs Matt's tracker and doc la
 4. Run `/big-report-writing` in apply spec mode with the audit or feedback file. Recheck repairs with `/big-report-auditing` until tiers 1 and 2 are clear. Ask for a full audit for a verdict on the whole report.
 5. End with `/big-report-retro` to carry author decisions into the project guide and reconcile `PLAN.md`.
 
+When an agent did research outside my domain, I use [`/big-report-present`](skills/big-report-present/SKILL.md) instead. It skips step 1, asks me one round of questions, writes one HTML report in `.scratch/report/` and revises it on my feedback. The page has a topic map, numbered diagrams, collapsible detail, in-page notes I can export and a dark mode that is off by default. Auditing and retro work on it as above.
+
 ### Writing
 
 - Human docs, such as READMEs, guides and comments, use `big-human-docs`. Claude starts it by itself.
@@ -252,7 +254,7 @@ Last updated: 2026-12-26.
 
 | Set | Skills | Why |
 | --- | --- | --- |
-| [Mine](#mine) | 11 | Reports, human docs, learning, project maintenance and a meta retro. |
+| [Mine](#mine) | 12 | Reports, human docs, learning, project maintenance and a meta retro. |
 | [Matt Pocock's](#matt-pococks-skills) | 17 | Plan, spec, ticket, build and review loop for multi-session work. |
 | [pstack](#pstack) | 8 | Helpers for explaining code, checking work and writing. |
 | [Claude built-ins](#claude-built-ins) | 8 | Review, scheduling, config and skill creation. |
@@ -269,6 +271,7 @@ In [`skills/`](skills). Every skill I write starts with `big-`, and runs only wh
 | [`big-report-setup`](skills/big-report-setup/SKILL.md) | Records a report's core idea, audience, data, format and template in `docs/agents/big-report.md`. |
 | [`big-report-writing`](skills/big-report-writing/SKILL.md) | Writes a report in seven modes: template, paraphrase, evaluation section, figures, feedback, finalize and apply a spec. |
 | [`big-report-auditing`](skills/big-report-auditing/SKILL.md) | Reads a report as a co-researcher, raises concerns as questions, checks citations and writes `<report>.audit.md`. |
+| [`big-report-present`](skills/big-report-present/SKILL.md) | Presents an agent's research as one HTML report and revises it on my feedback. Needs `pandoc`. |
 | [`big-report-retro`](skills/big-report-retro/SKILL.md) | Compares a finished session with `docs/agents/big-report.md` and proposes updates. |
 | [`big-meta-retro`](skills/big-meta-retro/SKILL.md) | Reviews coding agent sessions and proposes shared and harness-specific setup changes. |
 | [`big-agent-audit`](skills/big-agent-audit/SKILL.md) | Reviews global settings and existing retro reports. Saves a dated review and decision log in the agents notebook. |
@@ -285,6 +288,7 @@ Some of my skills call others. Install these together:
 | `big-report-setup` | `big-report-writing` |
 | `big-report-writing` | `big-report-setup`, `big-report-retro`, `unslop` |
 | `big-report-auditing` | `big-report-setup`, `big-report-writing`, `unslop` |
+| `big-report-present` | `big-report-writing`, `big-report-setup`, `big-human-docs`, `big-learn-map`, `unslop` |
 | `big-report-retro` | `big-report-setup` |
 | `big-meta-retro` | `big-human-docs`, `unslop` |
 | `big-agent-audit` | `big-human-docs`, `unslop`, `writing-for-agents` (Matt) |
