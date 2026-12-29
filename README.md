@@ -63,6 +63,15 @@ Run `/setup-matt-pocock-skills` once if the repo needs Matt's tracker and doc la
 
 When an agent did research outside my domain, I use [`/big-report-present`](skills/big-report-present/SKILL.md) instead. It skips step 1, asks me one round of questions, writes one HTML report in `.scratch/report/` and revises it on my feedback. The page has a topic map, numbered diagrams, collapsible detail, in-page notes I can export, text size and PDF buttons and a dark mode that is off by default. The agent writes it as an independent reviewer and lists the bugs it finds. Auditing and retro work on it as above.
 
+### UI simplification
+
+Type [`/big-ui-simplify`](skills/big-ui-simplify/SKILL.md) on a page, route or component with too much clutter. In the same message, name the target and the viewports to check: desktop, tablet, phone, or a subset. Say whether the UI is themed. The skill stops and asks if either is missing.
+
+1. The agent audits the target at each viewport and sorts every visible element into core, mergeable, chrome or bigger feature.
+2. For each bigger feature, it asks me questions through `grilling` before it edits. I choose to keep, merge, simplify or remove it.
+3. It applies the approved cuts and merges in one pass. It replaces long labels with standard icons and keeps `aria-label` and `title`.
+4. It runs the repo's checks and build. Then it reviews screenshots at each viewport for hierarchy, contrast, overflow and intact core behavior.
+
 ### Writing
 
 - Human docs, such as READMEs, guides and comments, use `big-human-docs`. Claude starts it by itself.
@@ -254,7 +263,7 @@ Last updated: 2026-12-26.
 
 | Set | Skills | Why |
 | --- | --- | --- |
-| [Mine](#mine) | 12 | Reports, human docs, learning, project maintenance and a meta retro. |
+| [Mine](#mine) | 13 | Reports, human docs, learning, project maintenance and a meta retro. |
 | [Matt Pocock's](#matt-pococks-skills) | 17 | Plan, spec, ticket, build and review loop for multi-session work. |
 | [pstack](#pstack) | 8 | Helpers for explaining code, checking work and writing. |
 | [Claude built-ins](#claude-built-ins) | 8 | Review, scheduling, config and skill creation. |
@@ -278,6 +287,7 @@ In [`skills/`](skills). Every skill I write starts with `big-`, and runs only wh
 | [`big-learn-map`](skills/big-learn-map/SKILL.md) | Sets up a learning workspace, reads its papers, docs, notes and code, and builds or updates an overview and a map of the core ideas. Needs `poppler-utils`. |
 | [`big-learn`](skills/big-learn/SKILL.md) | Explains and tests ideas from the map, from the principle down. It logs what I've understood and which questions are open, and writes reports and notes. Reports need `pandoc` and `graphviz`, and searching scans needs `omafind`. |
 | [`big-learn-revise`](skills/big-learn-revise/SKILL.md) | Finds the pattern in my logged gaps and writes a short guide and a mixed problem set. |
+| [`big-ui-simplify`](skills/big-ui-simplify/SKILL.md) | Cuts a cluttered UI to its core by removing chrome, merging controls and swapping text for standard icons. Grills me before it changes a bigger feature. |
 
 Some of my skills call others. Install these together:
 
@@ -295,6 +305,7 @@ Some of my skills call others. Install these together:
 | `big-learn` | `big-human-docs`, `big-report-writing`, `unslop` |
 | `big-learn-map` | `big-learn` |
 | `big-learn-revise` | `big-learn` |
+| `big-ui-simplify` | `grilling` (Matt) |
 
 ## Project skills
 
