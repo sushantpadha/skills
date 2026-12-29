@@ -2,7 +2,6 @@
 
 ## Prose
 
-- Draft prose, report sections and comments at half your usual length.
 - When editing my text, keep my wording and voice. Change only the sentences the request names.
 - For agent docs (skills, AGENTS.md, CLAUDE.md), use the `writing-for-agents` skill, then apply `~/.agents/skills/unslop/SKILL.md` to the sentences. Keep only project commands and doc pointers in a project's AGENTS.md.
 - For human docs and code comments, use the `big-human-docs` skill.
