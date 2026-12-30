@@ -259,12 +259,12 @@ python3 evals/big-learn/run.py grade OUT_DIR
 
 ## Skill sets in use
 
-Last updated: 2026-12-26.
+Last updated: 2026-12-31.
 
 | Set | Skills | Why |
 | --- | --- | --- |
 | [Mine](#mine) | 13 | Reports, human docs, learning, project maintenance and a meta retro. |
-| [Matt Pocock's](#matt-pococks-skills) | 17 | Plan, spec, ticket, build and review loop for multi-session work. |
+| [Matt Pocock's](#matt-pococks-skills) | 22 | Plan, spec, ticket, build and review loop for multi-session work. |
 | [pstack](#pstack) | 8 | Helpers for explaining code, checking work and writing. |
 | [Claude built-ins](#claude-built-ins) | 8 | Review, scheduling, config and skill creation. |
 | [Other plugins](#other-plugins) | 2 | Minimal code and UI design. Both disabled. |
@@ -326,9 +326,14 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills). `install.sh m
 | `/to-spec` | Turns the conversation into a spec on the issue tracker. |
 | `/to-tickets` | Splits a spec or plan into tickets with blocking edges. |
 | `/implement` | Builds from a spec or a set of tickets. |
+| `/implement-spec` | Builds a whole spec's tickets on one integration branch, using subagents. |
 | `code-review` | Reviews changes against repo standards and the originating spec. |
 | `/retro` | Reviews a session and proposes fixes to the agent's setup. |
 | `/handoff` | Writes a [handoff](#compaction-and-handoff) for a fresh session. |
+| `/wait-what` | Re-explains the last message in plain technical English when I didn't follow it. |
+| `/ask-matt` | Says which of Matt's skills or flows fits my situation. |
+| `/triage` | Moves issues and external PRs through triage states and writes briefs an agent can work from. |
+| `/improve-codebase-architecture` | Finds places to deepen shallow modules, reports them in HTML and grills me on the one I pick. |
 | `codebase-design` | Gives shared vocabulary for deep modules and seams. |
 | `/research` | Gathers findings from primary sources into a Markdown file. |
 | `prototype` | Builds a throwaway prototype to answer a design question. |
