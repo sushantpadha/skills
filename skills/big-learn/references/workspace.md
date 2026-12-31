@@ -1,16 +1,18 @@
 # Workspace
 
-The workspace is the folder that holds `MISSION.md` and the map, usually `learn/`. Look there first, then ask. Source paths are relative to its root, normally the folder above it.
+Use `<subject>/learn/` for all three commands. Create paths as needed. Source paths are relative to `<subject>/`.
 
 | File | Holds |
 | --- | --- |
-| `MISSION.md` | Why the user is learning this, what success looks like, their mode, background and constraints. The user's words. |
+| `MISSION.md` | Why the user is learning this, what success looks like, their flavour, background and constraints. The user's words. |
 | `include.txt` | Which files are sources, one glob per line from the root. `!` excludes. |
 | `inbox/` | New material. Always indexed. |
 | `overview.md` | The big picture in one page. |
 | `map.md` | Nodes, their links and their status. |
 | `sources.md` | What each source says and where. |
 | `questions.md` | Open questions, as `- [ ] question (nodes: a, b)`. |
+| `sessions.md` | One compact entry per study conversation, including quick questions, mapping and revision. |
+| `experiments/<slug>/` | Approved code, inputs and results. |
 | `attempts.md` | One entry per attempt or explanation. `learn.py log` writes it. |
 | `nodes/<node>.md` | A short note on a node. |
 | `guides/<date>-<topic>.md` | Revision guides. |
@@ -19,19 +21,31 @@ The workspace is the folder that holds `MISSION.md` and the map, usually `learn/
 
 If the project's instructions ask for a suffix on AI-written notes, such as `-aigen`, add it to every Markdown file here except `MISSION.md`: `map-aigen.md`. `learn.py` finds either name.
 
-## Modes
+## Glossary
 
-- **`explore`**: scattered, changing material, such as papers, docs, code and the user's own experiments. The user is building a picture that nobody has written down. Explaining comes first and testing keeps it.
-- **`course`**: a settled syllabus with problems to solve. Attempts come first.
+- **Flavour** (formerly Mode in `MISSION.md`) sets the default opening. In `course`, try a problem first. In `explore`, make sense of scattered material together.
+- **Activity** is the current move. Explain, derive, discover, experiment, examine or explore outside sources. A request overrides the default.
+- **Style** is how an explanation reads. Professor gives a connected argument. Tutor builds it in dialogue.
+- **Node** is one testable idea. A **test** is an ability the mission requires on that node. The log calls the question type `--style`.
+- **Session** is one study conversation. An **attempt** is one answer to a substantive problem, including the hints leading to it.
 
-A mode sets who goes first. What the user asks for in the moment wins: "just explain", "test me".
+## Session procedure
 
-## Terms
+Use `scripts/learn.py` in the big-learn skill. Update the entry started on arrival. For example:
 
-- **Node**: one idea that explains or decides something, small enough to test. "Pumping lemma" is a node. So is "a running kernel can't lose its memory safely". "Lecture 4" and "the Nixie paper" are sources.
-- **Seen**: explained, not yet tested.
-- **Passed**: solved or explained unaided once.
-- **Mastered**: unaided again on a later day. A miss sends it back to failed.
+```sh
+python3 "$TOOL" session "$WS" --id ID --summary "Attention. Asked why logits grow. Untested." --next "Predict how doubling width changes variance."
+```
+
+Reuse the id whenever evidence or the next step changes. Replace the summary with the cumulative takeaway, any misconception and what the learner did independently. Omit `--next` when done. Keep it to a few lines. A new conversation gets a new id even on the same day. For a new workspace requiring the suffix, pass `--aigen` on the first session command. Without a mapped node, the session entry suffices.
+
+For a mapped topic, log each problem once. Record an explanation without a test as `explained`. A request for a direct answer alone shows no failure. Use `told` when they give up an attempt. Skip intermediate guesses.
+
+```sh
+python3 "$TOOL" log "$WS" --node attention --question "Why scale?" --source "lecture 3" --style derive --result hinted --type missing-fact --why "Needed the variance sum rule"
+```
+
+Use `log --help` for choices. A miss needs a cause and reason. Keep a useful example or trap in the node note. Put unresolved subject questions in `questions.md`. Ask before changing a node, its links or tests. Run `check "$WS"` after map edits.
 
 ## Map
 
@@ -46,6 +60,7 @@ A node section looks like this:
   - Fixing u and v protects the part of the word that must not change.
 - Unsettled: none
 - Sources: slides/l5.pdf p. 5-19; tutorials/tut2.pdf p. 1
+- Tests: prove, apply
 - Status: untested
 ```
 
@@ -53,6 +68,8 @@ A node section looks like this:
 - **Same idea as** links two views of one idea. Say what they share.
 - **Unsettled** records where sources disagree, or what nobody has shown.
 - `learn.py log` writes the Status line, and `learn.py graph` draws the Mermaid graph from the sections. Edit the sections, then redraw.
+
+Tests use the question types in `log --help`. Pick only the ones the mission calls for. Seen means explained. Passed means one unaided success. Mastered requires unaided wins on separate days and evidence for every listed test since the last miss. At least one win must go beyond recall. Recheck marks older mastery records with incomplete evidence. A miss resets the streak. Prefer missing tests on review. Preserve existing records and check older mastery claims against `progress`.
 
 ## Citations
 

@@ -79,21 +79,9 @@ Type [`/big-ui-simplify`](skills/big-ui-simplify/SKILL.md) on a page, route or c
 
 ### Learning
 
-The [guide](docs/big-learn-guide.html) covers how to use these skills, how they are designed and what their limits are. Download it to view it, since GitHub shows HTML as code.
+I start with `/big-learn` and a question. For a course or a set of papers, I use `/big-learn-map` to connect the sources and choose what I want to be able to do. I use `/big-learn-revise` to practise what I missed.
 
-These skills work for a course and for scattered research material, such as papers, docs, code and my own notes.
-
-1. Run `/big-learn-map` in the folder, on my strongest model. The first run asks what I want to understand, which sources to read and whether I'm exploring or taking a course. It then reads the sources, writes a one-page overview, drafts a map of the core ideas and waits for my approval.
-2. Run `/big-learn` with a question, or with nothing to see what to do next. When I'm exploring, it explains first and has me use the idea as we talk. In a course, I attempt a problem first.
-3. Drop new material in `learn/inbox/` and run `/big-learn-map` again. It tells me what the material changes before it edits the map.
-4. Run `/big-learn-revise` for a guide and problem set built from my logged gaps.
-5. Ask `/big-learn` for a report to get one HTML file with the map, diagrams and citations. Notes, summaries and reference notes come out as Markdown.
-
-Explanations read like a mathematics textbook by default (`professor`). Ask for `tutor` on a topic to have each step motivated in conversation. The skills also say when another model suits the task better, from [my own summary](skills/big-learn/references/models.md).
-
-Scanned books and handwritten slides have no text to search, so `big-learn` embeds their pages with my local Omafind. It keeps a separate index in the workspace.
-
-Everything stays in the folder's `learn/` workspace. An idea counts as mastered when I explain it or solve it unaided again on a later day. There is no separate setup skill, because the map always comes first and asks the setup questions itself.
+The [short guide](docs/big-learn-guide.html) shows a session and how to resume it. Download it to view it, since GitHub shows HTML as code. Every session goes in `learn/sessions.md`. Mapped problems also go in `learn/attempts.md`.
 
 ### Review and debugging
 
@@ -246,7 +234,7 @@ Run it by hand with `scripts/check.sh`.
 
 ### Skill evals
 
-[`evals/big-learn/`](evals/big-learn) tests the learning skills. Three cases use my automata course for mapping, teaching and revising. A fourth asks for a report on that course. The fifth uses my GPU papers and notes to map a question, explore it and add a new paper. [`run.py`](evals/big-learn/run.py) copies the material into a scratch folder and plays each case as headless Claude sessions, with or without the skills. `run.py grade` then applies script checks and a Sonnet grader. The material isn't in this repo.
+[`evals/big-learn/`](evals/big-learn) tests the learning skills. Three cases use my automata course for mapping, teaching and revising. A fourth asks for a report on that course. The fifth uses my GPU papers and notes to map a question, explore it and add a new paper. The sixth tests a derivation and experiment approval without a map. Run `python3 evals/big-learn/test_tracking.py` to check session records and mastery locally. [`run.py`](evals/big-learn/run.py) copies the material into a scratch folder and plays each case as headless Claude sessions, with or without the skills. `run.py grade` then applies script checks and a Sonnet grader. The material isn't in this repo.
 
 ```bash
 python3 evals/big-learn/run.py run OUT_DIR --automata /mnt/data/vault/courses/automata --gpu ~/projects/00-courses/gpu
@@ -285,7 +273,7 @@ In [`skills/`](skills). Every skill I write starts with `big-`, and runs only wh
 | [`big-meta-retro`](skills/big-meta-retro/SKILL.md) | Reviews coding agent sessions and proposes shared and harness-specific setup changes. |
 | [`big-agent-audit`](skills/big-agent-audit/SKILL.md) | Reviews global settings and existing retro reports. Saves a dated review and decision log in the agents notebook. |
 | [`big-learn-map`](skills/big-learn-map/SKILL.md) | Sets up a learning workspace, reads its papers, docs, notes and code, and builds or updates an overview and a map of the core ideas. Needs `poppler-utils`. |
-| [`big-learn`](skills/big-learn/SKILL.md) | Explains and tests ideas from the map, from the principle down. It logs what I've understood and which questions are open, and writes reports and notes. Reports need `pandoc` and `graphviz`, and searching scans needs `omafind`. |
+| [`big-learn`](skills/big-learn/SKILL.md) | Helps me work through a question and records what I can do unaided. Reports need `pandoc` and `graphviz`, and searching scans needs `omafind`. |
 | [`big-learn-revise`](skills/big-learn-revise/SKILL.md) | Finds the pattern in my logged gaps and writes a short guide and a mixed problem set. |
 | [`big-ui-simplify`](skills/big-ui-simplify/SKILL.md) | Cuts a cluttered UI to its core by removing chrome, merging controls and swapping text for standard icons. Grills me before it changes a bigger feature. |
 

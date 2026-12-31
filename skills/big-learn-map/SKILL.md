@@ -7,9 +7,11 @@ argument-hint: "[folder or question, or new material to add]"
 
 # Learning map
 
+Use absolute paths. Set WS to the subject folder's `learn/` and TOOL to [learn.py](../big-learn/scripts/learn.py). Before answering, run `python3 "$TOOL" session "$WS" --summary "actual topic"` once per conversation. Add `--aigen` if required locally. Reuse the printed id for [updates](../big-learn/references/workspace.md#session-procedure). Experiments require [explicit approval](../big-learn/references/experiment.md) before coding, delegation or execution.
+
 Build the understanding that `/big-learn` teaches from. The user can read any one source alone. What they lack is the frame that makes the sources one subject, so most of the work here is thinking across them.
 
-Read `../big-learn/references/workspace.md`, the workspace format. It and `learn.py` belong to the `big-learn` skill, which must be installed.
+Read `../big-learn/references/workspace.md`, the workspace format. Run `python3 "$TOOL" progress "$WS"`.
 
 Read and think in this session, since a subagent's summary loses the details that connect sources. If you are a smaller model than `../big-learn/references/models.md` picks for a map, say so once, then carry on.
 
@@ -20,10 +22,10 @@ If the workspace has a map, go to [Update](#update).
 Look at the folder first. Then send one message that proposes an answer to each of these, for the user to correct:
 
 - **Mission.** What they want to understand or be able to do, as a question if they have one.
-- **Mode.** `explore` or `course`.
+- **Flavour.** `explore` or `course`.
 - **Background.** What they already know well.
 - **Sources.** A short list to read now, reference works to look things up in, and what to leave out. Start with few, since material can join later.
-- **Workspace.** `learn/` in this folder by default. If the folder is a git repository, say whether these files would be tracked.
+- **Workspace.** If this is a git repository, say whether it tracks `learn/`.
 
 Skip what `MISSION.md` and `include.txt` already answer. If both are complete, go on. Write the agreed answers to those two files.
 
@@ -55,7 +57,7 @@ This step is done when every file in `manifest.json` has a section, or a line sa
 
 ## 3. Find the frame
 
-Do this before you write any node. Work out:
+Do this before you write any node. If the learner wants to discover the structure, use Discover in `../big-learn/references/teaching.md` before revealing your synthesis. Work out:
 
 - **The tension.** Which facts about the world make this hard? Often two things that everyone wants and can't have together.
 - **The choices.** The few decisions that any solution must make. Each source is a set of answers to them.
@@ -75,7 +77,7 @@ Title each node with the name the field or course uses, or a short claim if it h
 - A core: "Two words are equivalent when no suffix tells them apart, and the classes are the states."
 - Only a label: "Covers the Myhill-Nerode theorem."
 
-Link by what an idea depends on. Lecture order and publication order are hints. Give `Same idea as` real thought, since these links are what the user is missing. Start every node as `untested`, and put the gaps you found in the questions file.
+Link by what an idea depends on. Lecture order and publication order are hints. Give `Same idea as` real thought, since these links are what the user is missing. Set Tests to the few abilities the mission needs on that idea. Start every node as `untested`, and put the gaps you found in the questions file.
 
 Check each Core and Detail against its cited places. Then run `learn.py graph WORKSPACE` and `learn.py check WORKSPACE`, and fix what it reports.
 
@@ -90,6 +92,6 @@ Use this for new material, a changed source, or a user who sees the subject diff
 1. Put new files in `inbox/`, or add them to `include.txt`. Save a web page the user links to there too. Run `extract.py` and read what is new or changed, as in Read.
 2. Before you touch the map, ask what the new source does to the frame. It may support, narrow or contradict a claim, answer an open question, or show that the frame was drawn in the wrong place. Look for the one thing in it that the map can't say yet.
 3. Tell the user what changed in the picture, in a paragraph, before any list. Then propose the changes to nodes, links, Cores and questions. If the frame is wrong, propose a new one, since patching around it makes the map harder to learn from.
-4. Apply what the user approves, and rewrite the overview so it reads as if written today. Keep each surviving node's id and Status, so its attempts still match. If a Core changed in a way that affects what the user learned, tell them and offer to go over it.
+4. Apply what the user approves, and rewrite the overview so it reads as if written today. Keep ids and progress for unchanged ideas. For a materially different claim, propose a fresh id and keep the old attempts as history.
 
 For a removed source, propose replacement citations. Finish with `learn.py graph` and `learn.py check`.

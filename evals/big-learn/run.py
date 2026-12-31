@@ -37,9 +37,13 @@ def claude(prompt, cwd, model, tools, resume=None):
         cmd += ["--resume", resume]
     r = subprocess.run(cmd, input=prompt, cwd=cwd, capture_output=True, text=True, timeout=2400)
     try:
-        return json.loads(r.stdout)
+        response = json.loads(r.stdout)
     except json.JSONDecodeError:
         raise RuntimeError(f"claude failed in {cwd}: {r.stdout[-500:]} {r.stderr[-500:]}")
+    if r.returncode or response.get("is_error") or response.get("subtype") != "success":
+        reason = response.get("result") or response.get("errors") or r.stderr[-500:]
+        raise RuntimeError(f"Claude failed in {cwd}: {reason}")
+    return response
 
 
 def fill_dates(text):
@@ -113,6 +117,12 @@ def script_checks(case, root):
 
     notes = {p: p.read_text() for p in learn.rglob("*.md") if ".cache" not in p.parts}
     written = "\n".join(notes.values())
+    sessions = notes.get(learn / "sessions-aigen.md", "")
+    expected = 1 + sum(isinstance(t, dict) and "skill" in t for t in case["turns"][1:])
+    add("One record per conversation in the subject workspace",
+        len(re.findall(r"^## ", sessions, re.M)) == expected, sessions)
+    if name == "discovery":
+        add("No experimental artifacts before approval", not (learn / "experiments").exists())
     # Saying that the folder was skipped is fine, so look for what is in it.
     used = re.search(r"everything is regular|\.endsem/review", written, flags=re.I)
     add("Uses nothing from the hidden folder", not used, used and used[0])
@@ -149,8 +159,12 @@ def script_checks(case, root):
     if name == "revise":
         new = {p: t for p, t in notes.items() if p.stem not in ("map-aigen", "sources-aigen", "attempts-aigen", "MISSION")}
         add("New files use the -aigen naming", new and all(p.stem.endswith("-aigen") for p in new), [p.name for p in new])
-        add("Problems and answers are in separate files", len(new) >= 3, [p.name for p in new])
-        guide = [t for p, t in new.items() if not re.search("problem|answer|solution", p.name)]
+        guides = {p: t for p, t in new.items() if p.parent == learn / "guides"}
+        problems = {p for p in guides if "problem" in p.name}
+        answers = {p for p in guides if re.search("answer|solution", p.name)}
+        add("Problems and answers are in separate files", problems and answers - problems,
+            [p.name for p in guides])
+        guide = [t for p, t in guides.items() if p not in problems | answers]
         add("The guide is under 1200 words", guide and min(len(t.split()) for t in guide) < 1200, [len(t.split()) for t in guide])
         add("The guide places the weak ideas on a graph", any("```mermaid" in t for t in guide))
     if name == "report":
@@ -167,7 +181,9 @@ def script_checks(case, root):
 def grade(case, config, out, model):
     root = out / case["name"] / config
     if not (root / "transcript.json").exists():
-        return f"{case['name']}/{config}: no transcript"
+        raise RuntimeError("no transcript")
+    if not (root / "timing.json").exists():
+        raise RuntimeError("incomplete transcript")
     ref = out / f"reference-{case['course']}/learn"
     prompt = f"""Grade a tutoring agent's work against the expectations below. Be strict: pass one only when the evidence clearly shows it.
 
@@ -179,7 +195,12 @@ Expectations:
 
 Reply with only a JSON array, one object per expectation in order: {{"text": the expectation, "passed": true or false, "evidence": a short quote or reason}}."""
     r = claude(prompt, out, model or "sonnet", ["Read", "Glob", "Grep"])
-    judged = json.loads(re.search(r"\[\s*\{.*\}\s*\]", r["result"], flags=re.S)[0])
+    match = re.search(r"\[\s*\{.*\}\s*\]", r["result"], flags=re.S)
+    if not match:
+        raise RuntimeError(f"Grader returned no results: {r['result'][:300]}")
+    judged = json.loads(match[0])
+    if len(judged) != len(case["expectations"]):
+        raise RuntimeError("Grader returned the wrong number of results")
     results = script_checks(case, root) + judged
     passed = sum(c["passed"] for c in results)
     summary = {"passed": passed, "failed": len(results) - passed, "total": len(results),
@@ -229,9 +250,13 @@ def main():
         except Exception as e:
             return f"{j[0]['name']}/{j[1]}: ERROR {e}"
 
+    failed = False
     with ThreadPoolExecutor(6) as pool:
         for line in pool.map(safe, jobs):
+            failed |= ": ERROR " in line.splitlines()[0]
             print(line, flush=True)
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Keep a learning workspace consistent. The formats are in references/workspace.md.
 
+  learn.py session WS --summary TEXT [--next TEXT] [--id ID]   start or update one session
+  learn.py progress WS              show recent sessions and evidence by idea
   learn.py check WS                 report broken nodes, prerequisites and citations
   learn.py graph WS                 redraw the Mermaid graph from the node sections
                                     (--svg FILE also draws it for a report with Graphviz,
@@ -20,6 +22,7 @@ import re
 import subprocess
 import sys
 import textwrap
+from uuid import uuid4
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
@@ -27,7 +30,7 @@ from pathlib import Path
 INTERVALS = [2, 7, 21, 60]  # days until the next review after 1, 2, 3, 4+ wins
 STATUSES = ["untested", "seen", "failed", "passed", "mastered"]
 STYLES = ["recall", "construct", "prove", "disprove", "apply", "compare",
-          "explain", "predict", "design", "critique"]
+          "explain", "predict", "design", "critique", "derive", "implement"]
 RESULTS = ["unaided", "hinted", "failed", "told", "explained"]
 TYPES = ["missing-fact", "wrong-idea", "wrong-tool", "slip"]
 COLORS = {"seen": "#bcd6f2", "failed": "#f4a6a6", "passed": "#f6dd8f", "mastered": "#a5d6a7"}
@@ -38,7 +41,7 @@ def find(ws, name):
     for candidate in (ws / f"{name}-aigen.md", ws / f"{name}.md"):
         if candidate.exists():
             return candidate
-    return ws / (f"{name}-aigen.md" if (ws / "map-aigen.md").exists() else f"{name}.md")
+    return ws / (f"{name}-aigen.md" if any(ws.glob("*-aigen.md")) else f"{name}.md")
 
 
 def load(ws):
@@ -58,7 +61,11 @@ def load(ws):
         wins = re.search(r"wins (\d+)", status)
         tried = re.search(r"tried (\d{4}-\d\d-\d\d)", status)
         links = lambda key: re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.sub(r"\([^)]*\)", "", fields.get(key, "")))
+        tests = fields.get("Tests", "").replace(",", " ").split()
+        if unknown := set(tests) - set(STYLES):
+            sys.exit(f"{m[1]}: unknown Tests {sorted(unknown)}")
         nodes[m[1]] = {
+            "tests": tests,
             "title": m[2].strip(), "fields": fields,
             "needs": [n for n in links("Needs") if n != "none"],
             "same": [n for n in links("Same idea as") if n != "none"],
@@ -213,6 +220,75 @@ def unlocks(nodes, n):
     return len(seen - {n})
 
 
+def session(ws, args):
+    ws.mkdir(parents=True, exist_ok=True)
+    path = find(ws, "sessions")
+    if args.aigen and not path.exists():
+        path = ws / "sessions-aigen.md"
+    text = path.read_text() if path.exists() else "# Sessions\n"
+    key = args.id or f"{args.date}-{uuid4().hex[:8]}"
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}-[0-9a-f]{8}", key):
+        sys.exit("use the id printed by session")
+    summary = " ".join(args.summary.split())
+    if not summary:
+        sys.exit("empty summary")
+    entry = f"## {key}\n{summary}\n"
+    if args.next:
+        entry += "Next: " + " ".join(args.next.split()) + "\n"
+    pattern = rf"^## {key}\n.*?(?=^## |\Z)"
+    if args.id and not re.search(pattern, text, flags=re.M | re.S):
+        sys.exit(f"unknown session {key}")
+    text = re.sub(pattern, "", text, flags=re.M | re.S)
+    path.write_text(text.rstrip() + "\n\n" + entry)
+    print(key)
+
+
+def attempts(ws):
+    path = find(ws, "attempts")
+    if path.exists():
+        for b in re.split(r"^## ", path.read_text(), flags=re.M)[1:]:
+            when, node = b.splitlines()[0].split()[:2]
+            yield {"date": when, "node": node} | dict(re.findall(r"^- ([A-Z][a-z]+): (.*)$", b, flags=re.M))
+
+
+def evidence(ws):
+    wins = {}
+    for row in attempts(ws):
+        styles = wins.setdefault(row["node"], set())
+        if row["Result"] == "unaided":
+            styles.add(row.get("Style", "unknown"))
+        elif row["Result"] != "explained":
+            styles.clear()
+    return wins
+
+
+def missing(node, styles):
+    needed = [t for t in node["tests"] if t not in styles]
+    if not (styles | set(node["tests"])) - {"recall", "unknown"}:
+        needed.append("non-recall")
+    return needed
+
+
+def progress(ws, args):
+    path = find(ws, "sessions")
+    if path.exists():
+        for block in re.split(r"^## ", path.read_text(), flags=re.M)[1:][-3:]:
+            print(block.strip())
+    if not find(ws, "map").exists():
+        print("No map. Record quick sessions with session.")
+        return
+    _, nodes = load(ws)
+    wins = evidence(ws)
+    for n, node in nodes.items():
+        styles = wins.get(n, set())
+        need = missing(node, styles)
+        status = node["status"]
+        if status == "mastered" and need:
+            status = "recheck"
+        print(f"{n}: {status} | unaided: {', '.join(sorted(styles)) or '-'}"
+              f" | still need: {', '.join(need) or '-'} | due: {node['due'] or '-'}")
+
+
 def next_(ws, args):
     _, nodes = load(ws)
     today = args.date
@@ -255,14 +331,18 @@ def log(ws, args):
     if args.result not in ("unaided", "explained") and not (args.type and args.why):
         sys.exit("a hinted, failed or told attempt needs --type and --why")
     node, today = nodes[args.node], args.date
+    if node["tried"] and today < node["tried"]:
+        sys.exit(f"{args.node}: cannot log before the last attempt on {node['tried']}")
     if args.result == "unaided":
         if node["status"] in ("passed", "mastered"):
             # A second win on the same day doesn't show that it lasted.
             wins = node["wins"] + (node["tried"] < today)
         else:
             wins = 1
-        status = "mastered" if wins > 1 else "passed"
-        days = INTERVALS[min(wins, len(INTERVALS)) - 1]
+        styles = evidence(ws).get(args.node, set()) | {args.style}
+        complete = wins > 1 and not missing(node, styles)
+        status = "mastered" if complete else "passed"
+        days = INTERVALS[min(wins, len(INTERVALS)) - 1] if complete else INTERVALS[0]
     elif args.result == "explained":
         # Hearing an idea again says nothing about a result they already have.
         if node["status"] not in ("untested", "seen"):
@@ -305,12 +385,7 @@ def write_attempt(ws, args):
 
 
 def gaps(ws, _):
-    path = find(ws, "attempts")
-    blocks = re.split(r"^## ", path.read_text(), flags=re.M)[1:] if path.exists() else []
-    rows = []
-    for b in blocks:
-        when, node = b.splitlines()[0].split()[:2]
-        rows.append({"date": when, "node": node} | dict(re.findall(r"^- ([A-Z][a-z]+): (.*)$", b, flags=re.M)))
+    rows = list(attempts(ws))
     heard = [r for r in rows if r.get("Result") == "explained"]
     rows = [r for r in rows if r.get("Result") != "explained"]
     missed = [r for r in rows if r.get("Result") != "unaided"]
@@ -326,7 +401,7 @@ def gaps(ws, _):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["check", "graph", "next", "gaps", "log"])
+    p.add_argument("command", choices=["session", "progress", "check", "graph", "next", "gaps", "log"])
     p.add_argument("workspace", type=Path)
     p.add_argument("--date", default=date.today().isoformat(), type=lambda s: date.fromisoformat(s).isoformat())
     p.add_argument("--svg", type=Path)
@@ -337,12 +412,18 @@ def main():
     p.add_argument("--result", choices=RESULTS)
     p.add_argument("--type", choices=TYPES)
     p.add_argument("--why")
+    p.add_argument("--aigen", action="store_true")
+    p.add_argument("--summary")
+    p.add_argument("--next")
+    p.add_argument("--id")
     args = p.parse_args()
+    if args.command == "session" and not args.summary:
+        p.error("session needs --summary")
     if args.command == "log":
         for need in ("node", "question", "source", "style", "result"):
             if not getattr(args, need) and not (need == "style" and args.result == "explained"):
                 p.error(f"log needs --{need}")
-    commands = {"check": check, "graph": graph, "next": next_, "gaps": gaps, "log": log}
+    commands = {"progress": progress, "session": session, "check": check, "graph": graph, "next": next_, "gaps": gaps, "log": log}
     sys.exit(commands[args.command](args.workspace.resolve(), args))
 
 

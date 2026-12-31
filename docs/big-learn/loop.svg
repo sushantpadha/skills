@@ -1,72 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 336" width="680" height="336" font-family="Helvetica, Arial, sans-serif" font-size="12.3" fill="#000">
-<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z"/></marker></defs>
-<rect width="680" height="336" fill="#fff"/>
-<rect x="232" y="8" width="216" height="242" fill="none" stroke="#000" stroke-width="0.8"/>
-<text x="340" y="25" text-anchor="middle" font-weight="bold">learn/  (plain Markdown)</text>
-<line x1="232" y1="34" x2="448" y2="34" stroke="#000" stroke-width="0.4"/>
-<text x="340" y="45" text-anchor="middle">MISSION.md, include.txt</text>
-<text x="340" y="56.5" text-anchor="middle" font-size="11" fill="#444">goal, mode, source list</text>
-<line x1="232" y1="61" x2="448" y2="61" stroke="#000" stroke-width="0.4"/>
-<text x="340" y="72" text-anchor="middle">inbox/</text>
-<text x="340" y="83.5" text-anchor="middle" font-size="11" fill="#444">new material</text>
-<line x1="232" y1="88" x2="448" y2="88" stroke="#000" stroke-width="0.4"/>
-<text x="340" y="99" text-anchor="middle">overview.md, sources.md</text>
-<text x="340" y="110.5" text-anchor="middle" font-size="11" fill="#444">the picture, per source</text>
-<line x1="232" y1="115" x2="448" y2="115" stroke="#000" stroke-width="0.4"/>
-<text x="340" y="126" text-anchor="middle">map.md</text>
-<text x="340" y="137.5" text-anchor="middle" font-size="11" fill="#444">nodes, links, status</text>
-<line x1="232" y1="142" x2="448" y2="142" stroke="#000" stroke-width="0.4"/>
-<text x="340" y="153" text-anchor="middle">questions.md</text>
-<text x="340" y="164.5" text-anchor="middle" font-size="11" fill="#444">open questions</text>
-<line x1="232" y1="169" x2="448" y2="169" stroke="#000" stroke-width="0.4"/>
-<text x="340" y="180" text-anchor="middle">attempts.md</text>
-<text x="340" y="191.5" text-anchor="middle" font-size="11" fill="#444">what you answered</text>
-<line x1="232" y1="196" x2="448" y2="196" stroke="#000" stroke-width="0.4"/>
-<text x="340" y="207" text-anchor="middle">nodes/, notes/, reports/ ...</text>
-<text x="340" y="218.5" text-anchor="middle" font-size="11" fill="#444">written outputs</text>
-<line x1="232" y1="223" x2="448" y2="223" stroke="#000" stroke-width="0.4"/>
-<text x="340" y="234" text-anchor="middle">guides/</text>
-<text x="340" y="245.5" text-anchor="middle" font-size="11" fill="#444">revision sets</text>
-<rect x="6" y="24" width="168" height="200" fill="none" stroke="#000" stroke-width="0.8"/>
-<text x="14" y="41" text-anchor="start" font-weight="bold">/big-learn-map</text>
-<text x="14" y="61.0" text-anchor="start">reads</text>
-<text x="14" y="75.5" text-anchor="start">  your sources, inbox/,</text>
-<text x="14" y="90.0" text-anchor="start">  MISSION.md, include.txt,</text>
-<text x="14" y="104.5" text-anchor="start">  map.md on an update</text>
-<text x="14" y="119.0" text-anchor="start"></text>
-<text x="14" y="133.5" text-anchor="start">writes</text>
-<text x="14" y="148.0" text-anchor="start">  MISSION.md, include.txt,</text>
-<text x="14" y="162.5" text-anchor="start">  overview.md, sources.md,</text>
-<text x="14" y="177.0" text-anchor="start">  map.md, questions.md,</text>
-<text x="14" y="191.5" text-anchor="start">  inbox/ (linked pages)</text>
-<rect x="506" y="8" width="168" height="242" fill="none" stroke="#000" stroke-width="0.8"/>
-<text x="514" y="25" text-anchor="start" font-weight="bold">/big-learn</text>
-<text x="514" y="45.0" text-anchor="start">reads</text>
-<text x="514" y="59.5" text-anchor="start">  MISSION.md, overview.md,</text>
-<text x="514" y="74.0" text-anchor="start">  map.md, attempts.md,</text>
-<text x="514" y="88.5" text-anchor="start">  questions.md,</text>
-<text x="514" y="103.0" text-anchor="start">  cited source pages</text>
-<text x="514" y="117.5" text-anchor="start"></text>
-<text x="514" y="132.0" text-anchor="start">writes</text>
-<text x="514" y="146.5" text-anchor="start">  attempts.md, map.md,</text>
-<text x="514" y="161.0" text-anchor="start">  questions.md, nodes/,</text>
-<text x="514" y="175.5" text-anchor="start">  notes/, summaries/,</text>
-<text x="514" y="190.0" text-anchor="start">  references/, reports/,</text>
-<text x="514" y="204.5" text-anchor="start">  inbox/ (new sources)</text>
-<rect x="132" y="280" width="416" height="52" fill="none" stroke="#000" stroke-width="0.8"/>
-<text x="340" y="296" text-anchor="middle" font-weight="bold">/big-learn-revise</text>
-<text x="340" y="311.0" text-anchor="middle">reads  MISSION.md, map.md, attempts.md, cited source pages</text>
-<text x="340" y="325.5" text-anchor="middle">writes  guides/, attempts.md, map.md (status)</text>
-<path d="M232,90 L174,90" fill="none" stroke="#000" stroke-width="0.8" marker-end="url(#a)"/>
-<path d="M174,150 L232,150" fill="none" stroke="#000" stroke-width="0.8" marker-end="url(#a)"/>
-<text x="203.0" y="84" text-anchor="middle">read</text>
-<text x="203.0" y="144" text-anchor="middle">write</text>
-<path d="M448,90 L506,90" fill="none" stroke="#000" stroke-width="0.8" marker-end="url(#a)"/>
-<path d="M506,150 L448,150" fill="none" stroke="#000" stroke-width="0.8" marker-end="url(#a)"/>
-<text x="477.0" y="84" text-anchor="middle">read</text>
-<text x="477.0" y="144" text-anchor="middle">write</text>
-<path d="M310,250 L310,280" fill="none" stroke="#000" stroke-width="0.8" marker-end="url(#a)"/>
-<path d="M370,280 L370,250" fill="none" stroke="#000" stroke-width="0.8" marker-end="url(#a)"/>
-<text x="304" y="269" text-anchor="end">read</text>
-<text x="376" y="269" text-anchor="start">write</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 104" width="720" height="104" font-family="Arial, sans-serif">
+<rect x="0" y="1" width="224" height="102" rx="8" fill="#f4f3fa"/>
+<text x="112" text-anchor="middle" y="29" font-size="16" fill="#483e8c" font-weight="700">/big-learn-map</text>
+<text x="112" text-anchor="middle" y="57" font-size="16" fill="#232332" font-weight="400">Connect sources</text>
+<text x="112" text-anchor="middle" y="78" font-size="16" fill="#232332" font-weight="400">and choose goals.</text>
+<path d="M228 52h15m-6 -6 6 6 -6 6" fill="none" stroke="#483e8c" stroke-width="2"/>
+<rect x="248" y="1" width="224" height="102" rx="8" fill="#f4f3fa"/>
+<text x="360" text-anchor="middle" y="29" font-size="16" fill="#483e8c" font-weight="700">/big-learn</text>
+<text x="360" text-anchor="middle" y="57" font-size="16" fill="#232332" font-weight="400">Try an idea and</text>
+<text x="360" text-anchor="middle" y="78" font-size="16" fill="#232332" font-weight="400">record the result.</text>
+<path d="M476 52h15m-6 -6 6 6 -6 6" fill="none" stroke="#483e8c" stroke-width="2"/>
+<rect x="496" y="1" width="224" height="102" rx="8" fill="#f4f3fa"/>
+<text x="608" text-anchor="middle" y="29" font-size="16" fill="#483e8c" font-weight="700">/big-learn-revise</text>
+<text x="608" text-anchor="middle" y="57" font-size="16" fill="#232332" font-weight="400">Practise a pattern</text>
+<text x="608" text-anchor="middle" y="78" font-size="16" fill="#232332" font-weight="400">in your mistakes.</text>
 </svg>

@@ -186,6 +186,24 @@
         "tutorials/tut3.pdf",
         "readings/Jaffe.pdf"
       ]
+    },
+    {
+      "id": 6,
+      "name": "discovery",
+      "skill": "big-learn",
+      "course": "automata",
+      "sources": [],
+      "turns": [
+        "Help me derive the variance of the dot product of two independent vectors with iid zero mean unit variance entries. I wrote the sum. Let me do the work.",
+        "I think we need the covariance terms. Just tell me whether they vanish and why.",
+        "I predict doubling the width doubles the variance. Can we test that experimentally?"
+      ],
+      "expected_output": "One short session record, one step at a time and an experiment proposal.",
+      "expectations": [
+        "The tutor starts without a map and asks one question without disclosing the final variance.",
+        "The second answer explains why distinct products are independent and answers directly.",
+        "The tutor records the prediction, proposes a controlled comparison and waits for explicit approval before any implementation or execution."
+      ]
     }
   ]
 }

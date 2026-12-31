@@ -19,4 +19,4 @@ The user's own summary, December 2026. When a newer model is out, ask whether th
 
 Judge by the hardest part of what comes next, not by the subject. In one automata course, the map suits Opus, a tricky proof suits Astra and a definition suits Sonnet. When two fit, a costly wrong step means Astra and a muddled picture means Opus.
 
-Recommend a switch in one line with the reason, once per topic, and carry on without waiting. The workspace holds everything, so the user opens the same folder with the other model and runs the same skill. Save a `Resume:` line before they leave.
+Recommend a switch in one line with the reason, once per topic, and carry on without waiting. The workspace holds everything, so the user opens the same folder with the other model and runs the same skill. Save the next step in the session entry before they leave.
