@@ -4,7 +4,7 @@
 
 My agent skills, the global docs I give Claude Code, Codex and Antigravity, Claude Code hooks, and a record of which outside skill sets I use. Each [Agent Skill](https://agentskills.io) has its own folder with a `SKILL.md`.
 
-[Workflows](#workflows) | [Install](#install) | [Setup](#setup) | [Skill sets in use](#skill-sets-in-use)
+[Install my skills](#skills-only) | [Workflows](#workflows) | [Full install](#everything) | [Setup](#setup) | [Skill sets in use](#skill-sets-in-use)
 
 ## Workflows
 
@@ -149,7 +149,7 @@ Clone the repo and run the installer. It sets up my skills, agent docs and hooks
 git clone https://github.com/sushantpadha/skills ~/skills && ~/skills/install.sh
 ```
 
-The full setup needs `npx`, `jq` and `curl`. Without `claude` on your PATH, the installer skips Matt's Claude plugin. It prints a message for each step it skips. Re-run the script after you move the clone or add a skill. Re-running is safe.
+The full setup needs `npx`, `jq`, `curl` and `python3`. Without `claude` on your PATH, the installer skips Matt's Claude plugin. It prints a message for each step it skips. Re-run the script after you move the clone or add a skill. Re-running is safe.
 
 ### Choose parts
 
