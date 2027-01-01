@@ -2,6 +2,9 @@
 
 ## Prose
 
+- Apply `~/.agents/skills/unslop/SKILL.md` to replies and reports you show me.
+- When I ask to log a lesson outside a review, append my approved wording once under today's date in `${XDG_STATE_HOME:-$HOME/.local/state}/big-reflect/personal/lessons.md`. Keep a named scope's lessons in its own folder.
+
 - When editing my text, keep my wording and voice. Change only the sentences the request names.
 - For agent docs (skills, AGENTS.md, CLAUDE.md), use the `writing-for-agents` skill, then apply `~/.agents/skills/unslop/SKILL.md` to the sentences. Keep only project commands and doc pointers in a project's AGENTS.md.
 - For human docs and code comments, use the `big-human-docs` skill.

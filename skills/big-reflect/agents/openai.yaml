@@ -1,0 +1,5 @@
+interface:
+  display_name: "Big Reflect"
+  short_description: "Review work and learning in 500 words or less"
+policy:
+  allow_implicit_invocation: false

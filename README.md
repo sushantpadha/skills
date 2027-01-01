@@ -20,6 +20,7 @@ For a small change, I give the agent the target, what to leave alone and one way
 | Writing | [Human and agent docs](#writing) or the [report workflow](#reports). |
 | Learning a subject | [Map it, learn it, revise the gaps](#learning). |
 | Switching sessions | [Resume from a ticket or write a handoff](#compaction-and-handoff). |
+| Weekly maintenance | Run `/big-meta-retro` for setup fixes, then [`/big-reflect`](docs/big-reflect.md) for work and learning. I choose which lessons to save. |
 | Fixing the way I work | [Review a session, a report, a project or my global setup](#meta-workflow). |
 
 I use Claude Code command names below. In Codex I ask for the installed skill by name. A nudge is a reminder to run a skill.
@@ -103,6 +104,7 @@ The [short guide](docs/big-learn-guide.html) shows a session and how to resume i
 | One coding session | Matt's `/retro` | It proposes setup fixes. I pick which ones to make. |
 | One report session | `/big-report-retro` | I approve edits to the project guide and plan. I make shared skill changes myself. |
 | One project | `/big-maintenance-skill` | It scans the project and files one issue. The next agent asks before starting maintenance. |
+| Weekly reflection | [`/big-reflect`](docs/big-reflect.md) | I approve entries for my private `lessons.md` log. I can also say "Log this lesson" between reviews. |
 | Global setup | `/big-meta-retro` | It reviews recent Claude Code and Codex sessions and any other available agent transcripts. I pick which changes to apply. |
 | Every few months | `/big-agent-audit` | It checks the global setup against current guidance and past decisions. I approve changes one at a time. |
 
@@ -150,7 +152,7 @@ To install only some parts, name them.
 
 | Part | What it installs |
 | --- | --- |
-| `mine` | Links every skill in `skills/`, the agent docs, the hooks and `scripts/find-skill`. Also links the repo check as the git pre-commit hook. |
+| `mine` | Links every skill in `skills/`, the agent docs, the hooks, `find-skill` and `big-reflect`. Also links the repo check as the git pre-commit hook. |
 | `matt` | Installs Matt's whole plugin in Claude Code. Installs the skills in his README table into `~/.agents/skills/` for Codex and Antigravity. |
 | `pstack` | Installs the skills in the pstack table into `~/.agents/skills/` and links them into Claude Code. Add a row to that table and re-run to add a skill. |
 
@@ -205,7 +207,7 @@ In [`hooks/`](hooks). `install.sh` links each file on its own, so the state and 
 
 | File | What it is |
 | --- | --- |
-| [`session-nudge.sh`](hooks/session-nudge.sh) | `UserPromptSubmit` hook that suggests `/big-meta-retro` on the first prompt of a session if the last reminder was at least a week ago. It ignores subagent reports and harness notifications. |
+| [`session-nudge.sh`](hooks/session-nudge.sh) | `UserPromptSubmit` hook that suggests `/big-meta-retro` and `/big-reflect` on the first prompt of a session if the last reminder was at least a week ago. It ignores subagent reports and harness notifications. |
 | `claude-notifier-on-*.js`, `_lib/`, `claude-notifier-config.json` | Desktop popup and sound when Claude finishes, asks a question or needs permission. Subagent alerts are off. |
 | `cc_ring/` | Extra completion sound. Disabled. |
 | [`trash-guard.py`](hooks/trash-guard.py) | `PreToolUse` hook on Bash that denies `rm`, `shred`, `find -delete` and `git clean` outside temp folders and tells the agent to use `trash-put` (from `trash-cli`). It reads only the command line, so a script that deletes files still runs. |
@@ -251,7 +253,7 @@ Last updated: 2026-12-31.
 
 | Set | Skills | Why |
 | --- | --- | --- |
-| [Mine](#mine) | 13 | Reports, human docs, learning, project maintenance and a meta retro. |
+| [Mine](#mine) | 14 | Reports, human docs, learning, maintenance and weekly reviews. |
 | [Matt Pocock's](#matt-pococks-skills) | 22 | Plan, spec, ticket, build and review loop for multi-session work. |
 | [pstack](#pstack) | 8 | Helpers for explaining code, checking work and writing. |
 | [Claude built-ins](#claude-built-ins) | 8 | Review, scheduling, config and skill creation. |
@@ -270,6 +272,7 @@ In [`skills/`](skills). Every skill I write starts with `big-`, and runs only wh
 | [`big-report-auditing`](skills/big-report-auditing/SKILL.md) | Reads a report as a co-researcher, raises concerns as questions, checks citations and writes `<report>.audit.md`. |
 | [`big-report-present`](skills/big-report-present/SKILL.md) | Presents an agent's research as one HTML report and revises it on my feedback. Needs `pandoc`. |
 | [`big-report-retro`](skills/big-report-retro/SKILL.md) | Compares a finished session with `docs/agents/big-report.md` and proposes updates. |
+| [`big-reflect`](skills/big-reflect/SKILL.md) | Reviews sessions, commits and learning notes in batches. Saves up to 500 words per report. |
 | [`big-meta-retro`](skills/big-meta-retro/SKILL.md) | Reviews coding agent sessions and proposes shared and harness-specific setup changes. |
 | [`big-agent-audit`](skills/big-agent-audit/SKILL.md) | Reviews global settings and existing retro reports. Saves a dated review and decision log in the agents notebook. |
 | [`big-learn-map`](skills/big-learn-map/SKILL.md) | Sets up a learning workspace, reads its papers, docs, notes and code, and builds or updates an overview and a map of the core ideas. Needs `poppler-utils`. |
@@ -288,6 +291,7 @@ Some of my skills call others. Install these together:
 | `big-report-auditing` | `big-report-setup`, `big-report-writing`, `unslop` |
 | `big-report-present` | `big-report-writing`, `big-report-setup`, `big-human-docs`, `big-learn-map`, `unslop` |
 | `big-report-retro` | `big-report-setup` |
+| `big-reflect` | `unslop` |
 | `big-meta-retro` | `big-human-docs`, `unslop` |
 | `big-agent-audit` | `big-human-docs`, `unslop`, `writing-for-agents` (Matt) |
 | `big-learn` | `big-human-docs`, `big-report-writing`, `unslop` |

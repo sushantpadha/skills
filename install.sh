@@ -54,6 +54,8 @@ install_mine() {
     done )
   mkdir -p "$HOME/.local/bin" && link "$repo/scripts/find-skill" "$HOME/.local/bin/find-skill"
   echo "bin    find-skill"
+  link "$repo/skills/big-reflect/scripts/reflect.py" "$HOME/.local/bin/big-reflect"
+  echo "bin    big-reflect"
   if [ -d "$repo/.git" ]; then
     ln -sfn ../../scripts/check.sh "$repo/.git/hooks/pre-commit"
     echo "git    pre-commit"

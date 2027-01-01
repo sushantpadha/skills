@@ -16,6 +16,6 @@ echo "$prompts" > "$dir/$sid.p"
 week=${NUDGE_STATE:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}}/.last-retro-nudge
 if [ "$prompts" -eq 1 ] && [ -z "$(find "$week" -mtime -7 2>/dev/null)" ]; then
   touch "$week"
-  echo "Nudge: weekly retro due. Before starting, suggest the user type /big-meta-retro (all sessions since its last run, against the global setup). For one session, /retro (Matt's) or /big-report-retro after report work."
+  echo "Nudge: weekly retro due. Before starting, suggest /big-meta-retro for setup changes and /big-reflect for work, learning and lessons to keep. For one session, /retro (Matt's) or /big-report-retro after report work."
 fi
 exit 0
