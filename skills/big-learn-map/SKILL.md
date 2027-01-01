@@ -92,6 +92,7 @@ Use this for new material, a changed source, or a user who sees the subject diff
 1. Put new files in `inbox/`, or add them to `include.txt`. Save a web page the user links to there too. Run `extract.py` and read what is new or changed, as in Read.
 2. Before you touch the map, ask what the new source does to the frame. It may support, narrow or contradict a claim, answer an open question, or show that the frame was drawn in the wrong place. Look for the one thing in it that the map can't say yet.
 3. Tell the user what changed in the picture, in a paragraph, before any list. Then propose the changes to nodes, links, Cores and questions. If the frame is wrong, propose a new one, since patching around it makes the map harder to learn from.
-4. Apply what the user approves, and rewrite the overview so it reads as if written today. Keep ids and progress for unchanged ideas. For a materially different claim, propose a fresh id and keep the old attempts as history.
+4. Ask which changes the user approves and wait before editing the map or overview.
+5. Apply what the user approves, and rewrite the overview so it reads as if written today. Keep ids and progress for unchanged ideas. For a materially different claim, propose a fresh id and keep the old attempts as history.
 
 For a removed source, propose replacement citations. Finish with `learn.py graph` and `learn.py check`.

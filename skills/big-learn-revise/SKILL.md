@@ -26,10 +26,10 @@ With fewer than five attempts in scope, say there isn't enough to go on. Offer a
 Write 5 to 8 problems that aim at the pattern. Use tutorial problems the user hasn't tried, then variations, then your own, marked as yours.
 
 - In the `explore` flavour, ask for judgement: predict a result, choose a design under a constraint, explain why two sources disagree, or attack a claim.
-- Mix topics without labels, since choosing the method is part of the test. Keep the goal and constraints. Strip method names and steps that give away the solution, even from tutorial problems.
-- For `wrong-tool` misses, pair problems that look alike and need different methods.
+- Mix topics without labels. Give only the inputs, constraints and goal in every problem. Keep method names, source citations, theorem statements, intermediate constructions and proof steps in the answers.
+- For `wrong-tool` misses, use the same question across different inputs that need different methods. Ask for the final decision and a justification. Vary the input, keeping the question fixed.
 
-Work out every answer and check it against the sources.
+Work out every answer and check it against the sources. Then read the problem sheet alone. Can the learner identify the method from the question with the input covered up? If so, move that question to the worked answer as a step and ask for the final decision instead. A theorem written out without its name still gives the method away.
 
 If the user asks for a final assessment, cover every node in scope instead, mixed, plus one problem that needs several of them. Ask them one at a time with no hints, log each, and report what is still weak.
 

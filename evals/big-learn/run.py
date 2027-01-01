@@ -166,7 +166,8 @@ def script_checks(case, root):
             [p.name for p in guides])
         guide = [t for p, t in guides.items() if p not in problems | answers]
         add("The guide is under 1200 words", guide and min(len(t.split()) for t in guide) < 1200, [len(t.split()) for t in guide])
-        add("The guide places the weak ideas on a graph", any("```mermaid" in t for t in guide))
+        add("The guide places the weak ideas on a graph", any(
+            re.search(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*mermaid[ \t]*$", t, re.M) for t in guide))
     if name == "report":
         pages = list((learn / "reports").glob("*.html"))
         add("One HTML report in learn/reports", len(pages) == 1, [p.name for p in pages])

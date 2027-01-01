@@ -25,8 +25,8 @@ Start with the date and the question. Record what you would otherwise have to lo
 A report argues one answer to one question, for a reader who hasn't seen the sources.
 
 1. **Read the rules** in `../../big-report-writing/rules/general.md` and `figures.md`. Skip the LaTeX ones. Where they name a project doc, use `MISSION.md` for the core idea and audience, and `sources.md` for the allowed sources.
-2. **Plan the sections and figures.** Write down the one thing each figure shows. Always include the map and a diagram of each main mechanism or system. When there are several sources or methods, add a table that compares them on the choices from the overview.
-3. **Write** `reports/<topic>/report.md`, with `title`, `subtitle` and `date` in YAML front matter. Put the figures beside it as SVG.
+2. **Plan the sections and figures.** Write down the one thing each figure shows. Include the map. Give each main mechanism or method its own diagram showing how it works. When there are several sources or methods, add a table that compares them on the choices from the overview.
+3. **Write** `reports/<topic>/report.md`, with `title`, `subtitle` and `date` in YAML front matter. Answer the question in the first two sentences. For a comparison, say what decides the choice there. Put the figures beside the file as SVG.
 4. **Trace every claim**, including those in tables, captions, figures and advice. Each has a citation or a mark such as "my example". An example or proof that you worked out needs the mark even when its method is cited.
 5. **Build** it from that folder, where `REPORT_CSS` is the full path to `../../big-report-writing/assets/report.css`:
 
@@ -42,4 +42,4 @@ Making the figures:
 - **Architecture and flow:** Graphviz `dot`, or SVG by hand when position carries meaning, such as memory layout or a timeline. Check each box and arrow against a cited page. Put compared systems side by side in the same layout.
 - **Markup:** as in F.17 of `figures.md`. Use `::: idea` for a principle and `::: open` for an unsettled point.
 
-Done when the page builds without warnings, every figure is captioned and mentioned in the text, and `learn.py check WORKSPACE` passes. Give the user the path and the answer in two sentences.
+Check the built HTML for the map and each planned diagram. Done when the page builds without warnings, every figure has a caption and a reference in the text, and `learn.py check WORKSPACE` passes. Give the user the path and the answer in two sentences.
