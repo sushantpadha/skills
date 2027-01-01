@@ -22,7 +22,7 @@ The rules are in the `rules/` folder of this skill. Read `general.md` every time
 - **Feedback.** Turn reviewer or mentor comments into a spec that apply mode can use.
 - **Figures.** Make or revise a figure or table by writing or editing its generator script.
 - **Finalize.** Prepare the report for submission.
-- **Apply spec.** Apply a `<report>.audit.md` from `/big-report-auditing`.
+- **Apply spec.** Apply an audit or feedback spec.
 
 ### Template
 

@@ -31,21 +31,28 @@ If the project's instructions ask for a suffix on AI-written notes, such as `-ai
 
 ## Session procedure
 
-Use `scripts/learn.py` in the big-learn skill. Update the entry started on arrival. For example:
+Set `WS` to the subject's `learn/` folder and `TOOL` to [learn.py](../scripts/learn.py). Use absolute paths. Before answering, start one entry per conversation and check progress. Add `--aigen` to the first command if the project requires it.
+
+```sh
+python3 "$TOOL" session "$WS" --summary "actual topic"
+python3 "$TOOL" progress "$WS"
+```
+
+Update the entry with the printed id.
 
 ```sh
 python3 "$TOOL" session "$WS" --id ID --summary "Attention. Asked why logits grow. Untested." --next "Predict how doubling width changes variance."
 ```
 
-Reuse the id whenever evidence or the next step changes. Replace the summary with the cumulative takeaway, any misconception and what the learner did independently. Omit `--next` when done. Keep it to a few lines. A new conversation gets a new id even on the same day. For a new workspace requiring the suffix, pass `--aigen` on the first session command. Without a mapped node, the session entry suffices.
+Reuse the id whenever evidence or the next step changes. Replace the summary with the cumulative takeaway, any misconception and what the learner did independently. Omit `--next` when done. Keep it to a few lines. Without a mapped node, the session entry suffices.
 
-For a mapped topic, log each problem once. Record an explanation without a test as `explained`. A request for a direct answer alone shows no failure. Use `told` when they give up an attempt. Skip intermediate guesses.
+For each mapped problem, run `learn.py log` once. Skip intermediate guesses. If the learner tried and got stuck, log `failed` even if they then ask for the answer. Record the explanation in the session. Use `told` if they abandon an attempt before showing where they got stuck. Reserve `explained` for problems they never attempted.
 
 ```sh
 python3 "$TOOL" log "$WS" --node attention --question "Why scale?" --source "lecture 3" --style derive --result hinted --type missing-fact --why "Needed the variance sum rule"
 ```
 
-Use `log --help` for choices. A miss needs a cause and reason. Keep a useful example or trap in the node note. Put unresolved subject questions in `questions.md`. Ask before changing a node, its links or tests. Run `check "$WS"` after map edits.
+Use `log --help` for choices. For a miss, give the cause in `--type` and what they tried and missed in `--why`. Keep a useful example or trap in the node note. Put unresolved subject questions in `questions.md`. Ask before changing a node, its links or tests. Run `check "$WS"` after map edits.
 
 ## Map
 

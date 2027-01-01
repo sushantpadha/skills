@@ -52,7 +52,14 @@ class Review(unittest.TestCase):
         (repo / "learn").mkdir()
         (repo / "learn/sessions.md").touch()
         self.assertIn("2 pending", self.call(*scope, "scan", repo))
-        self.assertIn("2 pending", self.call(*scope, "scan"))
+        for name in ("attempts.md", "sessions-aigen.md", "attempts-aigen.md", "map-aigen.md"):
+            (repo / "learn" / name).touch()
+        scan = self.call(*scope, "scan")
+        self.assertIn("5 pending", scan)
+        self.assertIn("sessions-aigen.md", scan)
+        self.assertIn("attempts-aigen.md", scan)
+        self.assertNotIn("map-aigen.md", scan)
+        self.assertIn("5 pending", self.call(*scope, "scan", repo / "learn/sessions-aigen.md"))
         self.assertIn("1 pending", self.call("scan"))
 
 

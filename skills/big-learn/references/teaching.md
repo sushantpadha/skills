@@ -1,6 +1,6 @@
 # Teaching prompts
 
-When prompting, ask one question and stop. If you want to ask about two steps, save the second until they answer the first. Adapt the question to the subject. Wait for the learner before revealing the step they want to find.
+Adapt the question to the subject. Wait for the learner before revealing the step they want to find.
 
 ## Derive
 

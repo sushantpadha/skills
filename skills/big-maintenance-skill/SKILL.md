@@ -6,15 +6,15 @@ disable-model-invocation: true
 
 # Maintenance issue
 
-File one maintenance issue for the current project. Only file it. Leave the maintenance itself to the agent that picks the issue up.
+File one issue for the next agent. Leave the maintenance to them.
 
 ## Steps
 
 1. **Scan.** List what the issue will cover:
    - agent-facing docs: `CLAUDE.md`, `AGENTS.md`, `docs/agents/*`, and anything they point to
-   - project skills and configs under `.claude/`
+   - project skills and configs under `.agents/` and `.claude/`
    - stale files: old specs, notes, feedback and leftovers
-   - repo hygiene: run `git status --ignored`, `git branch --merged` and `git branch -r --merged`, and `git worktree list`. Also check `.claude/worktrees/` and the project's memory directory, `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/<project-slug>/memory/`.
+   - repo hygiene: run `git status --ignored`, `git branch --merged` and `git branch -r --merged`, and `git worktree list`. Also check `.claude/worktrees/` and `.agents/memory/` and any Claude memory under `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/<project-slug>/memory/`.
    - for each stale file or branch, note the evidence on whether its purpose is done, for example Pages already enabled or the branch already merged
 2. **Quote the hard gates.** Copy every rule the human wrote as a gate, verbatim, with its file and line. Examples are "only when the human asks" and "never point at production". The executing agent and the final report check each one off this list.
 3. **Fill the template** below. Replace each `<slot>` with the scan results.
@@ -30,19 +30,19 @@ Ask the human at the start of the next session whether to run this now.
 
 ## Task
 
-Run a maintenance session. Bring the docs in line with the project's current state:
+Plan the maintenance first, then bring the docs in line with the project's current state.
 
-- Review all old conversations and write a report.
+- Review past project conversations.
 - Delete stale info and trim the docs. Put the hard rules first in each doc.
 - Update the docs, project-specific skills and skill configs.
-- Plan how to run the maintenance first, then follow the plan.
-- Spawn Sonnet or cheaper subagents to scan files and draft edits. Apply their changes one by one.
+- Use the [model guide](../big-orchestrate/references/models.md) to choose workers for file scans and draft edits. Apply their changes one by one.
 
 ## Scope
 
 - Agent-facing docs: <docs from scan>. Fix stale or contradictory info.
-- Project skills and configs: <.claude/ paths from scan>.
+- Project skills and configs: <paths from scan>.
 - Trim and delete stale files: <stale files from scan>.
+- Try one typical user task before and after maintenance. Report what worked or why you could not test it.
 - Repo hygiene: <ignored files, local and remote merged branches, worktrees and memory entries from scan>.
 
 ## Deciding what to delete
@@ -54,10 +54,10 @@ Run a maintenance session. Bring the docs in line with the project's current sta
 ## Hard rules
 
 - Edits are limited to docs, skills and configs, plus deletions that pass the rules above. Code stays untouched. Scripts count as code, including `scripts/` and `*.sh` files. Don't edit them. A finished one-off script may still be deleted.
-- Local deletions such as build output, local branches and stale worktrees are allowed. Anything that changes remote state is gated: deleting remote branches, closing issues, pushing, or changing repo settings. List those as proposals in the report and don't run them.
+- Move discarded files to the system Trash. You may also remove stale local branches and worktrees. Anything that changes remote state is gated: deleting remote branches, closing issues, pushing, or changing repo settings. List those as proposals in the report and don't run them.
 - Hard gates the human added stay exactly as written:
   <quoted gates from scan>
-- Clean text and HTML with `big-human-docs`, `unslop`, `writing-for-agents` and the `ponytail` skills, whichever are installed.
+- Use `big-human-docs` for human docs and `writing-for-agents` followed by `unslop` for agent docs.
 - The human will be away. Keep working until done, then leave an HTML report listing:
   - what changed
   - what was deleted, and why its purpose was done

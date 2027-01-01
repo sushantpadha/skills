@@ -6,7 +6,7 @@ Run `/big-reflect` in Claude Code or ask Codex to use `big-reflect`. The agent r
 
 > Use big-reflect. Include my skills and shcripts repos. Review the full index and rank the findings by what I can change.
 
-The first scan lists local Claude Code and Codex sessions, including archived Codex sessions. It also remembers any Git repos and individual files you add. Give it an exported chat or notes file for work it can't see. A repo includes its commits and learning logs. Each new scan picks up new commits and changed files.
+The first scan lists local Claude Code and Codex sessions, including archived Codex sessions. It also remembers any Git repos and individual files you add. Give it an exported chat or notes file for work it can't see. A repo includes its commits and the `sessions.md` and `attempts.md` logs under `learn/`, including both `-aigen.md` variants. Each new scan picks up new commits and changed files.
 
 ## Each week
 

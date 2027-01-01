@@ -1,13 +1,5 @@
-# AGENTS.md
+# Skills
 
-This repo stores my agent skills, forks of other skills, global agent docs and Claude Code hooks. It holds a record of what I use and how, with one-line justifications. It holds no notes or opinions.
-
-- Put each skill I write in `skills/<name>/SKILL.md`. Name it with a `big-` prefix, so it is never confused with an installed skill.
-- Set `disable-model-invocation: true` on a new skill unless it should start by itself.
-- Put global agent docs in `agent-docs/`. `install.sh` links them into `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/`, links the shared `AGENTS.md` into Codex's home and `~/.gemini/config/`, and links `antigravity-skills.json` to `~/.gemini/config/skills.json`.
-- Put Claude Code hook code in `hooks/`. `install.sh` links each file into `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/`, so runtime state stays out of the repo. Register the hook in `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json` by hand.
-- Add a README row for every new skill, agent doc or hook. When the list of outside skills changes, update its "Last updated" date.
-- Keep `~/.agents/skills/` as the agent-neutral location. `install.sh` links each managed skill into `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/`.
-- `scripts/check.sh` runs as the pre-commit hook. It checks README ASCII, secrets, skill frontmatter, README rows and skill references. Fix what it reports; run it by hand after edits.
-- Track tickets as GitHub Issues on `sushantpadha/skills`, using the `gh` CLI.
-- Build a skill in this order: `skill-creator`, then `writing-for-agents` and `unslop` on the text, then the README row with `big-human-docs`, then `scripts/check.sh`.
+- Follow [Creating and editing skills](README.md#creating-and-editing-skills) and [Setup](README.md#setup) for skills, agent docs and hooks.
+- After edits run `scripts/check.sh` and fix any failures. See [Repo check](README.md#repo-check).
+- Track tickets with `gh issue` on `sushantpadha/skills`.

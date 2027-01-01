@@ -19,29 +19,22 @@ For a small change, I give the agent the target, what to leave alone and one way
 | Publishing a change | I type `c&p` to run hooks, commit, run pre-push checks and push. Use `pr` to draft a PR body. |
 | Writing | [Human and agent docs](#writing) or the [report workflow](#reports). |
 | Learning a subject | [Map it, learn it, revise the gaps](#learning). |
+| Running a team | [Choose models and limits](#unattended-work) with `/big-orchestrate`. |
 | Switching sessions | [Resume from a ticket or write a handoff](#compaction-and-handoff). |
 | Weekly maintenance | Run `/big-meta-retro` for setup fixes, then [`/big-reflect`](docs/big-reflect.md) for work and learning. I choose which lessons to save. |
 | Fixing the way I work | [Review a session, a report, a project or my global setup](#meta-workflow). |
 
-I use Claude Code command names below. In Codex I ask for the installed skill by name. A nudge is a reminder to run a skill.
-
-### Models and effort
-
-My Claude Code default is Sonnet at medium effort. I use Sonnet at medium for routine edits, Opus for planning and review, and high or xhigh for hard debugging. [My delegation rules](agent-docs/CLAUDE.md) use Haiku for mechanical work and Sonnet for routine tasks.
-
-For a multi-file change that skips `/to-spec`, I start in plan mode (Shift+Tab).
+I use Claude Code command names below. In Codex I ask for the installed skill by name.
 
 ### Prompting
 
-These come from Anthropic's prompting pages for Opus 5.5 and Sonnet 5.5, and from a review of my last 80 prompts:
+- "Resume ticket 12. Fix the blank dates. Select all items to verify the range."
+- "Review every session. Count duplicates separately and rank the fixes."
+- "Check my exact claim against a counterexample."
 
-- Change the effort level to change how much Claude thinks. "Think carefully" and "think less" lines don't work reliably.
-- Name the exact thing to avoid, as in "don't add tests". Write "Use X when..." in place of "CRITICAL: you MUST use X".
-- Give a deliverable and the freedom to decide. "Build the whole mini-games on your own" worked well.
-- Name the target when resuming. "Keep working on ticket 12" beats "keep working".
-- Number the asks when one prompt holds several.
-- Sonnet 5.5 at low or medium effort may skip checks, and it adds tests and docs nobody asked for. At xhigh it starts its own review subagents.
-- Opus 5.5 can stop early on long unattended runs. Give it a checklist.
+### Unattended work
+
+Run [`/big-orchestrate`](skills/big-orchestrate/SKILL.md) for one coordinator and several workers. I pick [models](skills/big-orchestrate/references/models.md), set usage and context limits, and choose who reviews the work. Each handoff includes my answers and the path to the private run notes.
 
 ### Matt's iteration loop
 
@@ -80,9 +73,11 @@ Type [`/big-ui-simplify`](skills/big-ui-simplify/SKILL.md) on a page, route or c
 
 ### Learning
 
+For an experiment, predict the result, change one condition and explain any surprise.
+
 I start with `/big-learn` and a question. For a course or a set of papers, I use `/big-learn-map` to connect the sources and choose what I want to be able to do. I use `/big-learn-revise` to practise what I missed.
 
-The [short guide](docs/big-learn-guide.html) shows a session and how to resume it. Download it to view it, since GitHub shows HTML as code. Every session goes in `learn/sessions.md`. Mapped problems also go in `learn/attempts.md`.
+The [short guide](docs/big-learn-guide.html) shows a session and how to resume it. Download it to view it, since GitHub shows HTML as code.
 
 ### Review and debugging
 
@@ -105,19 +100,21 @@ The [short guide](docs/big-learn-guide.html) shows a session and how to resume i
 | One report session | `/big-report-retro` | I approve edits to the project guide and plan. I make shared skill changes myself. |
 | One project | `/big-maintenance-skill` | It scans the project and files one issue. The next agent asks before starting maintenance. |
 | Weekly reflection | [`/big-reflect`](docs/big-reflect.md) | I approve entries for my private `lessons.md` log. I can also say "Log this lesson" between reviews. |
-| Global setup | `/big-meta-retro` | It reviews recent Claude Code and Codex sessions and any other available agent transcripts. I pick which changes to apply. |
+| Global setup | `/big-meta-retro` | I pick which setup changes to apply after a review of recent sessions. |
 | Every few months | `/big-agent-audit` | It checks the global setup against current guidance and past decisions. I approve changes one at a time. |
 
 For token use alone, run `npx ccusage@latest daily` or `npx ccusage@latest weekly`. For tool output costs, see [Claude Code tool token usage](docs/claude-tool-tokens.md).
 
 ### Creating and editing skills
 
-Run `skill-creator` in the session whose workflow I want to keep. It can also revise an existing skill. I follow [this repo's conventions](AGENTS.md) for both.
+Start with `skill-creator` in the session whose workflow you want to keep.
 
 1. Put the skill in `skills/big-<name>/SKILL.md`. Set `disable-model-invocation: true` unless the agent should start it by itself.
 2. Use `writing-for-agents` for structure and `unslop` for sentences.
 3. Use `big-human-docs` to add a [Mine](#mine) row and list any skills to install with it.
-4. Run [`scripts/check.sh`](#repo-check), then `./install.sh mine` to link new skills.
+4. Run [`scripts/check.sh`](#repo-check). Link new skills with `./install.sh mine`.
+
+Add a README row for each new agent doc or hook. When the outside skill list changes, update its "Last updated" date.
 
 ## Install
 
@@ -125,7 +122,7 @@ Pick one option. The first installs only my skills. The second sets up everythin
 
 ### Skills only
 
-Installs my skills into Claude Code, Codex and other agents with the [`skills` CLI](https://skills.sh). It doesn't run `install.sh`, so it adds no agent docs, hooks or outside skill sets.
+Installs my skills into Claude Code, Codex and other agents with the [`skills` CLI](https://skills.sh). Select `big-orchestrate` for the model and T3 guides. Include it with `big-learn`, `big-learn-map` or `big-maintenance-skill` if you use their model advice. This skips global instructions, hooks and outside skill sets.
 
 ```bash
 npx skills add sushantpadha/skills
@@ -136,7 +133,7 @@ npx skills add sushantpadha/skills
 Clone the repo and run the installer. It sets up my skills, agent docs and hooks, then Matt Pocock's skills and pstack.
 
 ```bash
-git clone https://github.com/sushantpadha/skills ~/skills && ~/skills/install.sh
+git clone https://github.com/sushantpadha/skills ~/projects/skills && ~/projects/skills/install.sh
 ```
 
 The full setup needs `npx`, `jq`, `curl` and `python3`. Without `claude` on your PATH, the installer skips Matt's Claude plugin. It prints a message for each step it skips. Re-run the script after you move the clone or add a skill. Re-running is safe.
@@ -166,7 +163,7 @@ To install only some parts, name them.
 
 Claude Code uses `$CLAUDE_CONFIG_DIR` (default `~/.claude`) and Codex uses `$CODEX_HOME` (default `~/.codex`). The paths above assume those defaults.
 
-After a full install, each skill in the Mine, Matt and pstack tables reaches all three agents. The installer warns when one is missing. Claude's built-in commands, such as `/code-review` and `/simplify`, exist only in Claude Code.
+Run `./install.sh verify` to check fresh Claude, Codex and Antigravity menus against the README and compare upstream inventories. It sends no model prompt. Unlisted upstream skills are optional. Claude's built-in commands, such as `/code-review` and `/simplify`, exist only in Claude Code.
 
 ### When skills start
 
@@ -190,14 +187,15 @@ At the end, the installer warns about broken links, legacy Codex skills, duplica
 
 ### Agent docs
 
-In [`agent-docs/`](agent-docs). Claude Code imports the shared instructions through `CLAUDE.md`. Codex reads `AGENTS.md` directly. Antigravity reads `AGENTS.md` from `~/.gemini/config/AGENTS.md` and loads `~/.agents/skills/` through `~/.gemini/config/skills.json`.
+See [where each agent reads skills and instructions](#where-each-agent-reads-skills).
 
 | File | What it is |
 | --- | --- |
 | [`AGENTS.md`](agent-docs/AGENTS.md) | Shared global instructions: short prose, minimal diffs, checks scaled to risk, and cost-efficient delegation. |
-| [`CLAUDE.md`](agent-docs/CLAUDE.md) | Imports `AGENTS.md` and sets Claude-specific subagent models. |
+| [`CLAUDE.md`](agent-docs/CLAUDE.md) | Imports `AGENTS.md` for Claude Code. |
 | [`antigravity-skills.json`](agent-docs/antigravity-skills.json) | Antigravity skill manifest that points at `~/.agents/skills`. |
-| [`t3-orchestration.md`](agent-docs/t3-orchestration.md) | Covers issue selection, child worktrees and PR monitoring in T3, and maps Claude Code models and effort levels to Codex. |
+| [`models.md`](skills/big-orchestrate/references/models.md) | My model choices, effort levels and limits on delegation. |
+| [`t3-orchestration.md`](skills/big-orchestrate/references/t3-orchestration.md) | How to delegate, track work and schedule restarts in T3. |
 | [`statusline.sh`](agent-docs/statusline.sh) | Status line with model name, effort level and context window use. |
 | [`obsidian-edit.sh`](agent-docs/obsidian-edit.sh) | `$VISUAL` wrapper, so `Ctrl+G` edits the prompt in Obsidian. It copies the prompt into the vault, opens it, and waits for Enter in the terminal. I set `VISUAL` in the `env` block of `settings.json` by hand. |
 
@@ -226,17 +224,17 @@ See [Claude Code tool token usage](docs/claude-tool-tokens.md) for the session s
 [`scripts/check.sh`](scripts/check.sh) runs as this repo's git pre-commit hook. `install.sh` links it into `.git/hooks/pre-commit`. It fails the commit when:
 
 - `README.md` has non-ASCII characters.
-- A tracked file matches a common secret pattern, such as an Anthropic, GitHub, AWS or Slack token, or a private key.
+- A tracked or untracked, non-ignored file matches a common secret pattern, such as an Anthropic, GitHub, AWS or Slack token, or a private key.
 - A skill's `name` doesn't match its folder or lacks the `big-` prefix.
 - A skill doesn't set `disable-model-invocation` to `true` or `false`.
 - A skill has no row in `README.md`.
 - An agent doc or skill names a skill, as in "the `x` skill", that isn't installed. This part runs only on a machine with skills installed.
 
-Run it by hand with `scripts/check.sh`.
-
 ### Skill evals
 
-[`evals/big-learn/`](evals/big-learn) tests the learning skills. Three cases use my automata course for mapping, teaching and revising. A fourth asks for a report on that course. The fifth uses my GPU papers and notes to map a question, explore it and add a new paper. The sixth tests a derivation and experiment approval without a map. Run `python3 evals/big-learn/test_tracking.py` to check session records and mastery locally. [`run.py`](evals/big-learn/run.py) copies the material into a scratch folder and plays each case as headless Claude sessions, with or without the skills. `run.py grade` then applies script checks and a Sonnet grader. The material isn't in this repo.
+The [learning evals](evals/big-learn) run six cases with and without the skills. The course files stay local. Run `python3 evals/big-learn/test_tracking.py` for the offline tracking tests.
+
+Each grade records the rubric version, skill revision, models and configuration. After changing the rubric, rerun `grade` on both saved transcripts with the same grader. Earlier grades stay beside `grading.json`.
 
 ```bash
 python3 evals/big-learn/run.py run OUT_DIR --automata /mnt/data/vault/courses/automata --gpu ~/projects/00-courses/gpu
@@ -245,7 +243,7 @@ python3 evals/big-learn/run.py grade OUT_DIR
 
 [`scripts/agents_migrate.py`](scripts/agents_migrate.py) moves project instructions to `AGENTS.md`, links `CLAUDE.md` to it, and moves Claude memory to `.agents/memory/`. Use `scan` to list projects. To scan outside your home folder, list extra folders in `~/.agents/migration/roots.txt`, one per line. Use `apply` to preview changes and add `--go` to apply them.
 
-[`scripts/find-skill`](scripts/find-skill) finds a skill. `find-skill word ...` matches every word against each skill's name, source, README line and description, and opens fzf when there are several hits. `find-skill -a "what I want to do"` sends the same index to Haiku (`claude -p`) in one call and prints the top three skills with a reason each. `--codex` (or `--provider codex`) calls `gpt-6-luna` through `codex exec` in place of Haiku. It never calls both. `-m` or `--model NAME` picks another model for the chosen provider, such as `haiku` or `gpt-6-luna`. `-h` or `--help` prints the usage. Answers are cached in `~/.cache/find-skill/` for 60 days, keyed on the goal (lowercased, whitespace collapsed) and the skill index, not on the backend or model. A repeat query makes no API call, and editing a skill changes the index and so the key. `-f` or `--force` skips the cache and rewrites the entry. Stderr shows the model, token counts, time and cost, and a failure or a 60-second timeout shows its error. Output is colored on a terminal unless `NO_COLOR` is set. Set `FIND_SKILL_CLAUDE_MODEL`, `FIND_SKILL_CODEX_MODEL` or `FIND_SKILL_TIMEOUT` to change the defaults.
+`find-skill WORDS` searches locally. `find-skill -a "goal"` asks Haiku for three picks. Add `--codex` for Luna or `-f` to bypass the cache. See [find-skill](scripts/find-skill) or run `find-skill -h` for options.
 
 ## Skill sets in use
 
@@ -253,7 +251,7 @@ Last updated: 2026-12-31.
 
 | Set | Skills | Why |
 | --- | --- | --- |
-| [Mine](#mine) | 14 | Reports, human docs, learning, maintenance and weekly reviews. |
+| [Mine](#mine) | 15 | Reports, human docs, learning, maintenance and weekly reviews. |
 | [Matt Pocock's](#matt-pococks-skills) | 22 | Plan, spec, ticket, build and review loop for multi-session work. |
 | [pstack](#pstack) | 8 | Helpers for explaining code, checking work and writing. |
 | [Claude built-ins](#claude-built-ins) | 8 | Review, scheduling, config and skill creation. |
@@ -272,6 +270,7 @@ In [`skills/`](skills). Every skill I write starts with `big-`, and runs only wh
 | [`big-report-auditing`](skills/big-report-auditing/SKILL.md) | Reads a report as a co-researcher, raises concerns as questions, checks citations and writes `<report>.audit.md`. |
 | [`big-report-present`](skills/big-report-present/SKILL.md) | Presents an agent's research as one HTML report and revises it on my feedback. Needs `pandoc`. |
 | [`big-report-retro`](skills/big-report-retro/SKILL.md) | Compares a finished session with `docs/agents/big-report.md` and proposes updates. |
+| [`big-orchestrate`](skills/big-orchestrate/SKILL.md) | Agrees on the goal, model budget, handoffs and stopping rules before starting workers. |
 | [`big-reflect`](skills/big-reflect/SKILL.md) | Reviews sessions, commits and learning notes in batches. Saves up to 500 words per report. |
 | [`big-meta-retro`](skills/big-meta-retro/SKILL.md) | Reviews coding agent sessions and proposes shared and harness-specific setup changes. |
 | [`big-agent-audit`](skills/big-agent-audit/SKILL.md) | Reviews global settings and existing retro reports. Saves a dated review and decision log in the agents notebook. |
