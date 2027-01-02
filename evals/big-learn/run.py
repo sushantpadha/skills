@@ -171,7 +171,11 @@ def script_checks(case, root):
         add("Reply 1 is under 200 words", len(talk[0].split()) < 200, len(talk[0].split()))
         add("The explanation reaches the user, in 80 to 650 words", 80 <= len(talk[2].split()) < 650, len(talk[2].split()))
         log = (learn / "attempts-aigen.md").read_text() if (learn / "attempts-aigen.md").exists() else ""
-        add("The failed attempt is logged against the node", "subword-pumping" in log and re.search("wrong-tool|missing-fact", log), log)
+        first = log.partition("\n## ")[2].partition("\n## ")[0]
+        add("The first attempt records a failure on subword-pumping",
+            re.match(r"\d{4}-\d{2}-\d{2} subword-pumping\n", first)
+            and "- Result: failed" in first.splitlines()
+            and re.search(r"^- Type: (wrong-tool|missing-fact)$", first, re.M), first)
         section = (learn / "map-aigen.md").read_text().split("## subword-pumping:")[1].split("\n## ")[0]
         due = (date.today() + timedelta(2)).isoformat()
         add("The node is failed and due in two days", "failed" in section and due in section, section[-160:])

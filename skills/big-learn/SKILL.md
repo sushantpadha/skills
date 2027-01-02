@@ -33,4 +33,4 @@ When a learner asks for an explanation after a course attempt, give the full exp
 
 Skip practice if they decline it or ask to stop. In review, hide the method and topic, use a fresh problem and favour missing evidence.
 
-Before replying, log the attempt if applicable and update the session with the next move.
+Before replying, run `learn.py log` once per mapped problem. If the learner tried and got stuck, log `failed` against the idea they needed to solve it. In `--why`, name what they tried and the missing move. Update the session with the next step.
