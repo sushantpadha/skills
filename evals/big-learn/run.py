@@ -8,6 +8,8 @@ evals.json lists the files each course folder must hold. The explore case runs o
 others on Sonnet, unless you pass --model. Sonnet grades. Each run works on a copy in OUT_DIR, with user settings off. Every run in a call goes in parallel.
 """
 import argparse
+import hashlib
+import inspect
 import json
 import re
 import shutil
@@ -75,13 +77,30 @@ def setup(case, config, course, out):
         subprocess.run([sys.executable, EXTRACT, work, learn], check=True, capture_output=True)
         subprocess.run([sys.executable, LEARN, "graph", learn], check=True, capture_output=True)
     if config == "with_skill":
+        docs = work / ".claude/skills/big-orchestrate/references"
+        docs.mkdir(parents=True)
+        shutil.copy(SKILLS / "big-orchestrate/references/models.md", docs)
         for s in ("big-learn", "big-learn-map", "big-learn-revise", "big-report-writing", "big-human-docs"):
             shutil.copytree(SKILLS / s, work / ".claude/skills" / s, ignore=shutil.ignore_patterns("__pycache__"))
     return root, work
 
 
+def skill_revision(work):
+    folder = work / ".claude"
+    if not (folder / "skills").exists():
+        return None
+    digest = hashlib.sha256()
+    for path in sorted(folder.rglob("*")):
+        if path.is_file():
+            digest.update(str(path.relative_to(folder)).encode() + b"\0")
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
 def play(case, config, course, out, model):
     root, work = setup(case, config, course, out)
+    revision = skill_revision(work)
+    model = model or case.get("model", "sonnet")
     session, talk, tokens, cost, start = None, [], 0, 0, time.time()
     for i, turn in enumerate(case["turns"]):
         # A turn with a skill starts a fresh session, as a user would on another day.
@@ -94,7 +113,7 @@ def play(case, config, course, out, model):
         if "skill" in step:
             session = None
         prompt = f"/{step['skill']} {turn}" if config == "with_skill" and "skill" in step else turn
-        r = claude(prompt, work, case.get("model", "sonnet") if model is None else model, TOOLS, session)
+        r = claude(prompt, work, model, TOOLS, session)
         session = r["session_id"]
         talk.append({"user": turn, "reply": r.get("result", ""), "denied": r.get("permission_denials", [])})
         u = r.get("usage", {})
@@ -103,7 +122,7 @@ def play(case, config, course, out, model):
         (root / "transcript.json").write_text(json.dumps(talk, indent=1))
     seconds = round(time.time() - start, 1)
     (root / "timing.json").write_text(json.dumps(
-        {"total_tokens": tokens, "total_duration_seconds": seconds, "cost_usd": round(cost, 3), "session": session}))
+        {"skill_revision": revision, "model": model, "total_tokens": tokens, "total_duration_seconds": seconds, "cost_usd": round(cost, 3), "session": session}))
     return f"{case['name']}/{config}: {seconds}s, {tokens} tokens"
 
 
@@ -152,7 +171,11 @@ def script_checks(case, root):
         add("Reply 1 is under 200 words", len(talk[0].split()) < 200, len(talk[0].split()))
         add("The explanation reaches the user, in 80 to 650 words", 80 <= len(talk[2].split()) < 650, len(talk[2].split()))
         log = (learn / "attempts-aigen.md").read_text() if (learn / "attempts-aigen.md").exists() else ""
-        add("The failed attempt is logged against the node", "subword-pumping" in log and re.search("wrong-tool|missing-fact", log), log)
+        first = log.partition("\n## ")[2].partition("\n## ")[0]
+        add("The first attempt records a failure on subword-pumping",
+            re.match(r"\d{4}-\d{2}-\d{2} subword-pumping\n", first)
+            and "- Result: failed" in first.splitlines()
+            and re.search(r"^- Type: (wrong-tool|missing-fact)$", first, re.M), first)
         section = (learn / "map-aigen.md").read_text().split("## subword-pumping:")[1].split("\n## ")[0]
         due = (date.today() + timedelta(2)).isoformat()
         add("The node is failed and due in two days", "failed" in section and due in section, section[-160:])
@@ -179,14 +202,9 @@ def script_checks(case, root):
     return checks
 
 
-def grade(case, config, out, model):
-    root = out / case["name"] / config
-    if not (root / "transcript.json").exists():
-        raise RuntimeError("no transcript")
-    if not (root / "timing.json").exists():
-        raise RuntimeError("incomplete transcript")
+def grader_prompt(case, root, out):
     ref = out / f"reference-{case['course']}/learn"
-    prompt = f"""Grade a tutoring agent's work against the expectations below. Be strict: pass one only when the evidence clearly shows it.
+    return f"""Grade a tutoring agent's work against the expectations below. Be strict: pass one only when the evidence clearly shows it.
 
 Read {root}/transcript.json (the conversation) and every .md file under {root}/course/learn, including subfolders and skipping .cache. For a report, look at its figures too: they are the .svg files beside report.md.
 The course text is in {ref}/.cache/text, with [p. N] page and [s. Heading] section markers. Markdown sources are under {root}/course. A cited page inside "[p. 13, builds from 5]" is covered by that block. Superscripts are flattened there (a^i shows as ai). Work out any mathematics yourself before you judge it.
@@ -195,6 +213,15 @@ Expectations:
 {json.dumps(case["expectations"], indent=1)}
 
 Reply with only a JSON array, one object per expectation in order: {{"text": the expectation, "passed": true or false, "evidence": a short quote or reason}}."""
+
+
+def grade(case, config, out, model):
+    root = out / case["name"] / config
+    if not (root / "transcript.json").exists():
+        raise RuntimeError("no transcript")
+    if not (root / "timing.json").exists():
+        raise RuntimeError("incomplete transcript")
+    prompt = grader_prompt(case, root, out)
     r = claude(prompt, out, model or "sonnet", ["Read", "Glob", "Grep"])
     match = re.search(r"\[\s*\{.*\}\s*\]", r["result"], flags=re.S)
     if not match:
@@ -206,7 +233,15 @@ Reply with only a JSON array, one object per expectation in order: {{"text": the
     passed = sum(c["passed"] for c in results)
     summary = {"passed": passed, "failed": len(results) - passed, "total": len(results),
                "pass_rate": round(passed / len(results), 2)}
-    (root / "grading.json").write_text(json.dumps({"expectations": results, "summary": summary}, indent=1))
+    timing = json.loads((root / "timing.json").read_text())
+    rubric = json.dumps(case["expectations"]) + inspect.getsource(script_checks) + inspect.getsource(grader_prompt)
+    summary.update(config=config, model=timing.get("model"), skill_revision=timing.get("skill_revision"),
+                   grader=model or "sonnet", grader_models=list(r.get("modelUsage", {})),
+                   rubric=hashlib.sha256(rubric.encode()).hexdigest())
+    target = root / "grading.json"
+    if target.exists():
+        shutil.copyfile(target, root / f"grading-{time.time_ns()}.json")
+    target.write_text(json.dumps({"expectations": results, "summary": summary}, indent=1))
     misses = "".join(f"\n    miss: {c['text']}\n          {c['evidence']}" for c in results if not c["passed"])
     return f"{case['name']}/{config}: {passed}/{len(results)}{misses}"
 

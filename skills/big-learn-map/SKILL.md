@@ -7,13 +7,11 @@ argument-hint: "[folder or question, or new material to add]"
 
 # Learning map
 
-Use absolute paths. Set WS to the subject folder's `learn/` and TOOL to [learn.py](../big-learn/scripts/learn.py). Before answering, run `python3 "$TOOL" session "$WS" --summary "actual topic"` once per conversation. Add `--aigen` if required locally. Reuse the printed id for [updates](../big-learn/references/workspace.md#session-procedure). Experiments require [explicit approval](../big-learn/references/experiment.md) before coding, delegation or execution.
+Before answering, follow the [session procedure](../big-learn/references/workspace.md#session-procedure). Experiments require [explicit approval](../big-learn/references/experiment.md) before coding, delegation or execution.
 
 Build the understanding that `/big-learn` teaches from. The user can read any one source alone. What they lack is the frame that makes the sources one subject, so most of the work here is thinking across them.
 
-Read `../big-learn/references/workspace.md`, the workspace format. Run `python3 "$TOOL" progress "$WS"`.
-
-Read and think in this session, since a subagent's summary loses the details that connect sources. If you are a smaller model than `../big-learn/references/models.md` picks for a map, say so once, then carry on.
+Read and think in this session, since a subagent's summary loses the details that connect sources. For model advice, follow the [learning guidance](../big-orchestrate/references/models.md#learning).
 
 If the workspace has a map, go to [Update](#update).
 

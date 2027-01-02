@@ -8,6 +8,7 @@
 set -euo pipefail
 repo=$(cd "$(dirname "$0")" && pwd)
 parts=${*:-mine matt pstack}
+if [[ $parts == verify ]]; then exec python3 "$repo/scripts/verify-skills.py"; fi
 claude_dir=$(realpath -m -- "${CLAUDE_CONFIG_DIR:-$HOME/.claude}")
 mkdir -p ~/.agents/skills "$claude_dir/skills"
 

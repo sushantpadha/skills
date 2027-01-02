@@ -1,6 +1,6 @@
 # Claude Code tool token usage
 
-Bash, Read, and search produced 94% of the sampled tool text. The sample informed three [shared rules](../agent-docs/AGENTS.md#shell-io).
+Bash, Read, and search produced 94% of the sampled tool text. The sample informed the [shell rules at the time](https://github.com/sushantpadha/skills/blob/df0aca468db8e2281668b28a3c28fb660d5fc142/agent-docs/AGENTS.md#shell-io).
 
 | Rank in issue #3 | Source | Results | Estimated tokens | Reduction modeled | Estimated savings |
 | --- | --- | ---: | ---: | --- | ---: |

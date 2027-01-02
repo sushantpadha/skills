@@ -12,7 +12,7 @@ Read `docs/agents/big-report.md`. If it does not exist, reply "Run `/big-report-
 
 ## Steps
 
-1. Read the project doc, this session's conversation and any `<report>.audit.md`.
+1. Read this session's conversation and any `<report>.audit.md`.
 2. Find what the session changed or added compared with the doc:
    - terms the author signed off on, with their definitions and the section that defines them
    - a core idea, audience or scope that changed

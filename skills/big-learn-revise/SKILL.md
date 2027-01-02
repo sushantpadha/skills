@@ -7,11 +7,9 @@ argument-hint: "[topic or exam, or blank for everything]"
 
 # Revise
 
-Use absolute paths. Set WS to the subject folder's `learn/` and TOOL to [learn.py](../big-learn/scripts/learn.py). Before answering, run `python3 "$TOOL" session "$WS" --summary "actual topic"` once per conversation. Add `--aigen` if required locally. Reuse the printed id for [updates](../big-learn/references/workspace.md#session-procedure). Experiments require [explicit approval](../big-learn/references/experiment.md) before coding, delegation or execution.
+Before answering, follow the [session procedure](../big-learn/references/workspace.md#session-procedure). Experiments require [explicit approval](../big-learn/references/experiment.md) before coding, delegation or execution.
 
 Write a guide for this user's gaps. It covers what they got wrong and leaves out what they know.
-
-Read `../big-learn/references/workspace.md`, the workspace format. Run `python3 "$TOOL" progress "$WS"`.
 
 ## 1. Find the pattern
 

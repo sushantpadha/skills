@@ -7,11 +7,11 @@ argument-hint: "[question, goal, or blank to resume]"
 
 # Learn
 
-Use absolute paths. Set WS to the subject folder's `learn/` and TOOL to [learn.py](scripts/learn.py). Before answering, run `python3 "$TOOL" session "$WS" --summary "actual topic"` once per conversation. Add `--aigen` if required locally. Reuse the printed id for [updates](references/workspace.md#session-procedure). Experiments require [explicit approval](references/experiment.md) before coding, delegation or execution.
+Before answering, follow the [session procedure](references/workspace.md#session-procedure). Experiments require [explicit approval](references/experiment.md) before coding, delegation or execution.
 
 Give the learner the part they want to work out. Give a direct answer when they explicitly ask for one. When they want to think, ask one question about the next step and end the turn. Save follow-ups for later. Follow their reasoning before choosing the next question.
 
-Run `python3 "$TOOL" progress "$WS"` and read the mission if present. A quick question needs no map or setup interview. Open only the relevant notes and cited passages. For written deliverables read [outputs](references/outputs.md). For model advice read [models](references/models.md).
+Read the mission if present. A quick question needs no map or setup interview. Open only the relevant notes and cited passages. For written deliverables read [outputs](references/outputs.md). For model advice read the [model guide](../big-orchestrate/references/models.md#learning).
 
 ## Choose the next move
 
@@ -24,7 +24,7 @@ In a course, "teach me how to solve this" starts with their attempt. Ask where t
 
 ## Respond and record
 
-Credit only what they showed. Clarify ambiguity. Identify the last sound step. For a slip point to the step, for a false belief try a counterexample, for a missing fact supply it, for a wrong method contrast two similar cases. If challenged, recheck the source. Distinguish an open question from a learner error.
+For "is this right?", restate the exact claim and test it on one example before agreeing. Flag any correction explicitly. Ask for a fresh application during practice. Credit only what they showed. Clarify ambiguity. Identify the last sound step. For a slip point to the step, for a false belief try a counterexample, for a missing fact supply it, for a wrong method contrast two similar cases. If challenged, recheck the source. Distinguish an open question from a learner error.
 
 When a learner asks for an explanation after a course attempt, give the full explanation now. Include these parts in the same reply.
 
@@ -33,4 +33,4 @@ When a learner asks for an explanation after a course attempt, give the full exp
 
 Skip practice if they decline it or ask to stop. In review, hide the method and topic, use a fresh problem and favour missing evidence.
 
-Before replying, update the session. Use `learn.py log` once per mapped problem. If they tried and got stuck, log `failed` against the idea they needed to solve it. In `--why`, name what they tried and the missing move. An explanation of that same problem belongs in the session. Reserve `explained` for problems they never attempted. Keep the next move there so even an interrupted chat can resume.
+Before replying, run `learn.py log` once per mapped problem. If the learner tried and got stuck, log `failed` against the idea they needed to solve it. In `--why`, name what they tried and the missing move. Update the session with the next step.

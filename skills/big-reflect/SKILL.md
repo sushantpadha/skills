@@ -10,15 +10,15 @@ Use `python3 scripts/reflect.py` relative to this skill. Run the helper locally.
 
 ## Approved lessons
 
-Read `${XDG_STATE_HOME:-$HOME/.local/state}/big-reflect/<scope>/lessons.md` if present. Check whether earlier lessons still help. Apply the `unslop` skill to reports and replies.
+Read `${XDG_STATE_HOME:-$HOME/.local/state}/big-reflect/<scope>/lessons.md` if present. For relevant lessons, cite where I followed or broke them, or what superseded them. Check whether a tool changed the underlying work. Mark missing evidence as unknown. Apply the `unslop` skill to reports and replies.
 
 After the report, number any new lessons worth keeping and ask which to save. Append only the approved wording under today's date. Skip duplicates. Leave earlier entries intact. If the user supplies a lesson directly, log it without running a review or asking again. Create the scope directory with mode 700 and the log with mode 600 if missing.
 
 ## Gather evidence
 
 1. Choose the scope before scanning. The default `personal` indexes local Claude Code and Codex session paths. For restricted work or a review limited to named inputs, put `--scope NAME` before every command. Use a distinct name per collection. These scopes include only sources added to them. Review content only where the current model is allowed to process it. Skip restricted or unclear sources and report the gap.
-2. Run `history` and read the last report. Run `scan` once, appending any Git roots, learning logs, notes or exported chats the user included. The helper remembers these paths. A Git root includes commits on all refs and its learn/sessions.md and learn/attempts.md. For T3-only history use a supplied export or the thread list and read tools. Record external references separately in the report when needed. Check session IDs and commits for overlap.
-3. Finish the full index unless the user limits the review. Batches are checkpoints. Work through `pending` in batches. Use `pending --after ID` to page past blocked items. For sessions extract user requests, corrections and visible outcomes locally. For commits inspect the diff and tests. Include unfinished attempts. Compare learning attempts with later independent use. Separate human requests from approval replays, tests and delegated work. Count one task once across sources. For updated files look for new evidence since the previous review.
+2. Run `history` and read the last report. Run `scan` once, appending any Git roots, learning logs, notes or exported chats the user included. The helper remembers these paths. A Git root includes commits on all refs and the `sessions.md` and `attempts.md` logs under `learn/`, including both `-aigen.md` variants. For T3-only history use a supplied export or the thread list and read tools. Record external references separately in the report when needed. Check session IDs and commits for overlap.
+3. Work through all `pending` batches unless the user limits the review. Use `pending --after ID` to page past blocked items. For sessions extract user requests, corrections and visible outcomes locally. For commits inspect the diff and tests. Include unfinished attempts. Compare learning attempts with later independent use. Separate human requests from approval replays, tests and delegated work. Count one task once across sources. For updated files look for new evidence since the previous review.
 4. Pipe a short dated observation to `note ID ...` for each fully reviewed group. Include the outcome and a source locator such as a turn or commit. Record neutral outcomes too. Leave partial items pending. For large histories save progress between batches and state how much remains. Resume with `history` and `pending`.
 
 ## Decide what matters

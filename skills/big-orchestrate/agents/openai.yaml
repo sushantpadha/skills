@@ -1,0 +1,5 @@
+interface:
+  display_name: "Big Orchestrate"
+  short_description: "Set the goal, model budget and handoffs for a team"
+policy:
+  allow_implicit_invocation: false

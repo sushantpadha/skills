@@ -38,7 +38,7 @@ def sources(paths, include_sessions):
             )
             for commit in log.splitlines():
                 yield path, commit
-            for name in ("sessions.md", "attempts.md"):
+            for name in ("sessions.md", "attempts.md", "sessions-aigen.md", "attempts-aigen.md"):
                 if (file := path / "learn" / name).is_file():
                     yield file, ""
         else:

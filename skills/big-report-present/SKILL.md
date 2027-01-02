@@ -32,8 +32,8 @@ No setup gate. If `docs/agents/big-report.md` is missing, follow steps 7 to 9 an
 ## Flow
 
 1. **Gather** from the session, repo and run records. Draft goal, settled direction, scope and exclusions, each with its source. Check each main result against the code and data that produced it, and log what does not hold.
-2. **Grill once**, in one message of at most four questions, each with your recommended answer. Cover scope, how much of the domain the author knows, and background as its own section or inline where first needed (default). Send it and end your turn before writing, even if the answers seem guessable. Skip only what the request states. Later gaps become TODO markers.
-3. **Plan the figures**: the topic map, the implementation diagram, and one per evaluation question. Then **write** `report.md` and build it.
+2. **Grill once**, in one message of at most four questions, each with your recommended answer. Cover the decision the author needs to make, scope, how much of the domain the author knows, and background as its own section or inline where first needed (default). Send it and end your turn before writing, even if the answers seem guessable. Skip only what the request states. Later gaps become TODO markers.
+3. **Plan the figures**: the topic map, the implementation diagram, and one per evaluation question. Open with the recommended decision, its evidence and what could change it. Keep optional detail collapsible. Then **write** `report.md` and build it.
 4. **Edit** in two passes, section by section. First apply `big-human-docs` and the unslop skill it names. Then tighten: use the field's exact technical terms, state mechanisms and numbers, and cut every sentence the author can lose.
 5. **Look.** Screenshot the page and fix what renders wrong, such as overlapping diagram text or a literal `:::` from an unclosed block.
 6. **Check.** A fresh subagent traces every number and claim to a file, run or source. Fix mismatches and mark the untraceable `[unverified]{.pill .blocked}`.

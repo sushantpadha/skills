@@ -44,7 +44,7 @@ Write `docs/agents/big-report.md`. The other big-report skills stop when it is m
    - `report.sh`, an executable script that runs the generator scripts and then the build command. Finalize mode runs it.
    - `PLAN.md`, a summary of the report written for the author. Give each section a short entry with the point it makes, the key results or figures it uses, and a status of `todo`, `draft` or `done`. Fill it from the outline and the core idea.
    - `.gitignore` with the line `.scratch/`.
-9. Add this line to the project's agent instructions file (`CLAUDE.md`, `AGENTS.md` or equivalent), creating `CLAUDE.md` if none exists: "- Report writing: project details for the big-report skills live in `docs/agents/big-report.md`."
+9. Add this line to the project's agent instructions file (`CLAUDE.md`, `AGENTS.md` or equivalent), creating `AGENTS.md` if none exists: "- Report writing: project details for the big-report skills live in `docs/agents/big-report.md`."
 
 ### Build check
 
