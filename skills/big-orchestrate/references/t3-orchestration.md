@@ -10,3 +10,7 @@ When I ask you to orchestrate coding work in T3 and `delegate_task` is available
 - Link each issue to your thread and watch the PRs yourself. Children can't watch PRs.
 - Use `task_cancel` for workers you replace.
 - Use `schedule_task` once per agreed restart. Tell me if a model, handoff or timer is unavailable.
+
+## Close a batch
+
+Before trashing a batch workspace, run `git worktree list --porcelain` for each repo. Check staged, modified, untracked and ignored files. Verify that each branch or detached commit you need is reachable outside the worktree. Settle the linked worktrees before you trash the parent folder. Record any worktree you leave in place and why.

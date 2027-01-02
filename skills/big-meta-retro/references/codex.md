@@ -1,6 +1,7 @@
 # Codex
 
 - Resolve the config directory as `${CODEX_HOME:-$HOME/.codex}`. Look for JSONL rollouts under `sessions/` and `archived_sessions/` when present. Use `session_meta` for identity and project, and `turn_context` for the model when recorded. Review timestamped user messages, tool calls and results in the window. Match call IDs where present and count a call once if both a response record and an event describe it.
+- Count rollouts with `session_meta.thread_source` set to `guardian_review` as approval reviews. Exclude them from coding session and human prompt counts. Flag rollouts with `session_meta.originator` set to `T3 Code` as possible overlap with T3 threads. Keep the source counts separate when you cannot match their IDs.
 - If T3 Code thread tools are available, use the thread list and read tools to cover Codex threads missing from the local rollouts. Use thread or session IDs to avoid counting a session twice. Use the `codex-local` cursor for rollouts and `codex-t3` for T3 Code threads. Report any T3 threads the current environment cannot read.
 - Read T3 Code user messages from the messages view and use activity for tool and run outcomes. Keep the two coverage counts separate and record pagination or text truncation.
 - Inventory the effective global and project `AGENTS.md` files, `config.toml` and applicable project settings, skills, hooks, profiles, approvals and sandbox settings, and `codex mcp list` when available. Record the configured model or model provider separately from the model observed in a session.
